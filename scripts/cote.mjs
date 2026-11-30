@@ -116,7 +116,11 @@ export function rate(ratings, [start, , teams, , , turns, allWinners, allLosers]
   }
   for (const [r, a] of L) {
     const team = L.length > 1 ? r[0] + (size - 1) * mBar : r[0];
-    const p = Math.exp(team / c) / den;
+    // Sa chance de gagner : son équipe à la place d'une des équipes perdantes moyennes, donc toujours sous 1. (Du 30 novembre
+    // 2026, divisée par la somme des vraies équipes, elle dépassait 1 pour un joueur fort qui perdait : son incertitude
+    // gonflait au lieu de baisser, et ses victoires suivantes rapportaient beaucoup trop.)
+    const e = Math.exp(team / c);
+    const p = e / (eW + e + (others - 1) * eL);
     const share = r[1] ** 2 / varL;
     // La défaite, selon la force de son équipe, et le bonus de survie (nul en moyenne entre les perdants).
     r[0] += (r[1] ** 2 / c) * (-p + SURVIVAL * (a - sBar));
