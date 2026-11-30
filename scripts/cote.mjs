@@ -3,9 +3,10 @@
 //
 // La formule : OpenSkill (Weng-Lin, modèle de Plackett-Luce), un système libre de la famille de TrueSkill. Chaque joueur a
 // un niveau estimé (mu) et une incertitude (sigma). Après chaque partie, l'équipe gagnante bat chacune des autres équipes :
-// - avec qui tu gagnes : la force d'une équipe est la somme des niveaux de ses joueurs, et gagner avec une équipe bien plus
-//   forte que l'adversaire rapporte peu ;
 // - contre qui : battre des équipes fortes rapporte plus que battre des équipes faibles ;
+// - ton niveau : plus il est haut par rapport aux joueurs de la partie, moins une victoire rapporte et plus une défaite
+//   coûte. Le niveau de tes coéquipiers n'entre pas en compte : chacun est jugé avec des coéquipiers du niveau moyen de la
+//   partie (voir rate) ;
 // - l'incertitude : un nouveau joueur bouge vite, un joueur qui a beaucoup joué bouge peu.
 // L'API ne dit pas dans quelle équipe était chaque perdant : chaque équipe perdante est estimée à la force moyenne des
 // perdants. Un gagnant mort en cours de partie ne reçoit que la part de la victoire correspondant à son temps en vie ; un
@@ -76,6 +77,10 @@ export function rate(ratings, [start, , teams, , , turns, allWinners, allLosers]
   const W = winners.map(([id, , dead]) => [get(id), alive(dead)]);
   const L = losers.map(([id, , dead]) => [get(id), alive(dead)]);
   const others = teams - 1;
+  // Le niveau moyen des joueurs de la partie : chacun est jugé avec des coéquipiers de ce niveau, pas avec les siens (voir
+  // plus bas).
+  const all = [...W, ...L];
+  const mBar = all.reduce((s, [r]) => s + r[0], 0) / all.length;
   const muW = W.reduce((s, [r]) => s + r[0], 0);
   const varW = W.reduce((s, [r]) => s + r[1] ** 2, 0);
   const sumL = L.reduce((s, [r]) => s + r[0], 0);
@@ -89,24 +94,28 @@ export function rate(ratings, [start, , teams, , , turns, allWinners, allLosers]
   const eL = Math.exp(muL / c);
   const den = eW + others * eL;
   const pW = eW / den;
-  const omegaW = (varW / c) * (1 - pW);
   const deltaW = (Math.sqrt(varW) / c) * (varW / c ** 2) * pW * (1 - pW);
-  // Chaque perdant est jugé avec la force de sa propre équipe : lui, plus des coéquipiers de la force moyenne des autres
-  // perdants (le relevé ne dit pas qui jouait avec qui ; à deux équipes, c'est exactement l'équipe perdante). Avant le
-  // 27 novembre 2026, tous les perdants comptaient comme une équipe moyenne : un joueur fort qui perdait dans une partie
-  // à 26 équipes ne perdait presque rien, et gardait sa cote en gagnant 4 % de ses parties, autant que le hasard.
+  // Chaque joueur est jugé avec sa propre force et des coéquipiers du niveau moyen de la partie, gagnant comme perdant :
+  // seuls comptent son niveau et celui des adversaires. Choisi le 30 novembre 2026 sur les parties de novembre, prévues
+  // avant de les jouer : sans le niveau des coéquipiers, la cote annonce mieux si un joueur va gagner (+11 à 12 %), même en
+  // duo, et surtout dans les grandes équipes ; avec, gagner avec des coéquipiers faibles rapportait trop, et des joueurs à
+  // moins de 50 % de victoires remplissaient le haut du classement. (Avant le 27 novembre 2026, tous les perdants
+  // comptaient en plus comme une équipe moyenne : un joueur fort qui perdait dans une partie à 26 équipes ne perdait
+  // presque rien.)
   const size = L.length / others;
   const sBar = L.reduce((s, [, a]) => s + a, 0) / L.length;
   for (const [r, weight] of W) {
     const share = r[1] ** 2 / varW;
-    r[0] += share * omegaW * weight;
+    const e = Math.exp((r[0] + (W.length - 1) * mBar) / c);
+    const p = e / (e + others * eL);
+    r[0] += (r[1] ** 2 / c) * (1 - p) * weight;
     r[1] *= Math.sqrt(Math.max(1 - share * deltaW * weight, KAPPA));
     r[2] += 1;
     r[3] += 1;
     r[4] = start;
   }
   for (const [r, a] of L) {
-    const team = L.length > 1 ? r[0] + (size - 1) * ((sumL - r[0]) / (L.length - 1)) : r[0];
+    const team = L.length > 1 ? r[0] + (size - 1) * mBar : r[0];
     const p = Math.exp(team / c) / den;
     const share = r[1] ** 2 / varL;
     // La défaite, selon la force de son équipe, et le bonus de survie (nul en moyenne entre les perdants).

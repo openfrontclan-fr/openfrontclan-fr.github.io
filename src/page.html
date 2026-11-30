@@ -1353,7 +1353,7 @@ const joinedFmt = fmt({ day: "2-digit", month: "2-digit", year: "2-digit" });
       const rank = m.name && st.games > 0 ? rankIn(m, mode) : 0;
       return `<tr>
         <td class="dim">${rank || "–"}</td>
-        <td class="left">${m.name ? `<a href="${playerLink(m)}">${esc(m.name)}</a>` : `<span class="anon">Membre anonyme</span>`}</td>
+        <td class="left"><a href="${playerLink(m)}">${esc(m.name)}</a></td>
         <td>${int(st.wins)}</td>
         <td class="dim opt">${int(st.games)}</td>
         <td class="dim opt">${st.games ? pct(st.wins / st.games) : "–"}</td>
@@ -1650,7 +1650,7 @@ const tierLegend = () => COTE_TIERS.map(([t, min], i) => `${tierTag(t)}<small>${
 const eloInfo = () => `<span class="ip"><b>L'ELO FR en équipe est un classement créé par le clan [FR].</b> Le site le calcule lui-même, à partir de toutes les parties publiques par équipes d'OpenFront${COTE ? ` depuis le ${eloDay(COTE.since)}` : ""}, et le recalcule à chaque mise à jour.</span>
   <span class="ip">Méthode&nbsp;: <b>OpenSkill</b>, un système libre de la famille de TrueSkill (Xbox), fait pour les parties en équipe. Après chaque partie, l'équipe gagnante bat chacune des autres équipes&nbsp;:</span>
   <span class="il"><b>Contre qui tu gagnes</b>&nbsp;: battre des équipes fortes rapporte plus.</span>
-  <span class="il"><b>Avec qui tu gagnes</b>&nbsp;: gagner avec une équipe bien plus forte que l'adversaire rapporte peu.</span>
+  <span class="il"><b>Avec qui tu gagnes</b>&nbsp;: le niveau de tes coéquipiers ne change pas tes points. Tu es jugé comme s'ils avaient le niveau moyen de la partie&nbsp;: sur les parties de novembre, c'est ce qui annonce le mieux qui va gagner, même en duo.</span>
   <span class="il"><b>Le nombre d'équipes</b>&nbsp;: gagner à 7 équipes vaut plus qu'à 2, et y perdre coûte moins. Mais plus tu es fort, plus une défaite te coûte, même dans une grande partie.</span>
   <span class="il"><b>Le temps en vie</b>&nbsp;: un gagnant mort en cours de partie ne reçoit qu'une part de la victoire&nbsp;; un perdant encore en vie à la fin perd moins qu'un perdant éliminé tôt.</span>
   <span class="ip">Comptent seulement les parties publiques par équipes d'<b>au moins 2 minutes</b>, avec <b>10 joueurs par équipe au plus</b>, sans les parties spéciales (modificateurs) ni Humains contre Nations. Un joueur parti sans rien faire (ni attaque, ni construction, ni bateau, ni bombe) est ignoré.</span>

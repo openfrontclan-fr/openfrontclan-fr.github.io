@@ -74,16 +74,18 @@ const roster = {
     .map((m) => ({ role: m.role, name: m.username, slug: slug(m) })),
   growth,
   profiles: publicProfiles,
+  // Les membres qui ont un pseudo public : depuis le 30 novembre 2026, les anonymes ne sont plus dans le tableau des
+  // membres, seulement comptés (Ont déjà joué).
   rows: members
-    .filter((m) => m.username || played(m) > 0)
+    .filter((m) => m.username)
     .map((m) => [
-      m.username ?? null,
-      m.username ? slug(m) : null,
+      m.username,
+      slug(m),
       m.joinedAt.slice(0, 10),
       m.stats.total.wins,
       m.stats.total.losses,
-      m.username ? modeStats(m) : null,
-      m.username && profileOf(m).hidden ? 1 : 0,
+      modeStats(m),
+      profileOf(m).hidden ? 1 : 0,
     ]),
 };
 
