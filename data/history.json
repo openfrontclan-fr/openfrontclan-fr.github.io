@@ -450,17 +450,17 @@
  {
   "date": "2026-11-30",
   "rank": 6,
-  "score": 1419.59,
-  "games": 43194,
-  "wins": 10461,
-  "members": 5079,
+  "score": 1430.82,
+  "games": 43271,
+  "wins": 10480,
+  "members": 5085,
   "above": {
    "tag": "EU",
-   "score": 1635.88
+   "score": 1639.57
   },
   "below": {
    "tag": "NU",
-   "score": 1177
+   "score": 1177.3
   }
  }
 ]
