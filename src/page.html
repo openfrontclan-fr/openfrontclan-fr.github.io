@@ -190,6 +190,27 @@ section { padding-block: clamp(56px, 7vw, 96px) 0; }
 .toc button b { font: 400 1rem/1 var(--display); color: var(--blue); }
 .toc button:hover { border-color: color-mix(in oklab, var(--blue) 60%, transparent); }
 
+/* Sommaire de la page : sur grand écran, une colonne à gauche qui suit la lecture ; sur téléphone, la fin du menu.
+   La partie en cours porte la barre aux couleurs du drapeau, comme la ligne [FR] du classement. */
+.onpage, .links-onpage { display: none; }
+.onpage-title { color: var(--muted); font-size: .72rem; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; margin: 0 0 12px; }
+.onpage ol, .links-onpage ol { list-style: none; margin: 0; padding: 0; }
+.onpage ol { border-left: 1px solid var(--line); }
+.onpage button, .links-onpage button { position: relative; display: block; width: 100%; text-align: left; font: 500 .9rem/1.35 var(--body); color: var(--muted); background: none; border: 0; cursor: pointer; transition: color .2s; }
+.onpage button { padding: 8px 0 8px 16px; }
+.onpage button:hover, .links-onpage button:hover, .onpage button[aria-current], .links-onpage button[aria-current] { color: var(--cream); }
+.onpage button[aria-current]::before { content: ""; position: absolute; left: -2px; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: linear-gradient(180deg, var(--blue) 33%, var(--cream) 33% 66%, var(--red) 66%); }
+@media (min-width: 1200px) {
+  .view.has-rail { --rail: 172px; --rail-gap: 40px; }
+  /* La colonne se loge dans la marge de gauche ; quand la marge manque, le contenu se pousse d'autant. */
+  .view.has-rail .wrap { padding-left: max(20px, calc(var(--rail) + var(--rail-gap) + 24px - max(0px, (100% - 1280px) / 2))); }
+  .view.has-rail .onpage { display: block; position: absolute; z-index: 2; top: 0; bottom: 0; left: max(24px, calc((100% - 1280px) / 2 + 20px - var(--rail-gap) - var(--rail))); width: var(--rail); padding-top: clamp(40px, 6vw, 88px); }
+  .onpage-in { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 112px); }
+  .view.has-rail .toc { display: none; }
+  /* Avec la colonne, la grille des créneaux garde sa largeur entière au lieu de défiler. */
+  .view.has-rail .slots-grid { grid-template-columns: minmax(0, 1fr) minmax(620px, 2fr); }
+}
+
 /* Hors de l'accueil et du guide, l'appel à rejoindre tient sur une ligne. */
 .call.compact { margin-top: clamp(48px, 6vw, 80px); padding-block: 32px; background: none; border-top: 1px solid var(--line); }
 .call.compact::before { display: none; }
@@ -618,6 +639,9 @@ footer p { margin: 0 0 4px; max-width: 70em; }
   .links { display: none; position: absolute; top: calc(100% + 8px); left: 0; right: 0; flex-direction: column; align-items: stretch; margin: 0; padding: 8px; background: var(--raise); border: 1px solid var(--line); border-radius: 14px; }
   .links.open { display: flex; }
   .links a { padding: 11px 12px; font-size: 1rem; }
+  .links-onpage { display: block; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .links-onpage .onpage-title { padding: 6px 12px 4px; margin: 0; }
+  .links-onpage button { padding: 10px 12px 10px 24px; font-size: .95rem; border-radius: 9px; }
   .race, .crew, .slots-grid, .voice-grid, .player-grid, .lesson, .hero-inner, .since { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {
@@ -713,6 +737,10 @@ footer p { margin: 0 0 4px; max-width: 70em; }
     <a href="#membres">Membres</a>
     <a href="#jouer">Créneaux</a>
     <a href="#debuter">Guide</a>
+    <div class="links-onpage" id="links-onpage" hidden>
+      <p class="onpage-title">Sur cette page</p>
+      <ol id="links-onpage-list"></ol>
+    </div>
   </div>
   <a class="cta ghost-cta" href="https://openfront.io/" target="_blank" rel="noopener">Jouer</a>
   <a class="cta" href="#rejoindre">Rejoindre</a>
@@ -720,8 +748,12 @@ footer p { margin: 0 0 4px; max-width: 70em; }
 </div></div></nav>
 
 <main id="haut">
+  <nav class="onpage" id="onpage" aria-label="Sur cette page"><div class="onpage-in">
+    <p class="onpage-title">Sur cette page</p>
+    <ol id="onpage-list"></ol>
+  </div></nav>
   <div class="view" id="view-accueil">
-    <header class="hero">
+    <header class="hero" data-toc="Le clan">
     <div class="wrap hero-inner">
       <div class="hero-text">
       <p class="tag">Clan officiel France sur OpenFront</p>
@@ -768,7 +800,7 @@ footer p { margin: 0 0 4px; max-width: 70em; }
         </a>
       </div>
 
-      <section id="semaine" hidden>
+      <section id="semaine" data-toc="La semaine du clan" hidden>
       <p class="kicker ico-couronne">La semaine du clan</p>
       <h2>Les 7 derniers jours</h2>
       <dl class="tally" id="week-tally"></dl>
@@ -776,14 +808,14 @@ footer p { margin: 0 0 4px; max-width: 70em; }
       <p class="note" id="week-note"></p>
     </section>
 
-      <section id="evenements" hidden>
+      <section id="evenements" data-toc="Prochains événements" hidden>
       <p class="kicker ico-epee">Agenda du clan</p>
       <h2>Prochains événements</h2>
       <ul class="events" id="events"></ul>
       <p class="note">Programmés sur le <a href="https://discord.gg/cQdxCSFnNV" target="_blank" rel="noopener">Discord du clan</a>.</p>
     </section>
 
-      <section id="partenaires">
+      <section id="partenaires" data-toc="Partenaire">
       <p class="kicker">Partenaire du clan</p>
       <h2>Les stats de tous les clans</h2>
       <a class="partner" href="https://teamstats.pro/" target="_blank" rel="noopener">
@@ -797,7 +829,7 @@ footer p { margin: 0 0 4px; max-width: 70em; }
 
   <div class="view" id="view-classement" hidden>
     <div class="wrap">
-      <section class="race">
+      <section class="race" data-toc="Classement des clans">
       <div class="race-side">
         <p class="kicker ico-classement">Classement des clans</p>
         <h1 class="title" id="race-goal"></h1>
@@ -813,7 +845,7 @@ footer p { margin: 0 0 4px; max-width: 70em; }
       </div>
     </section>
 
-      <section id="activite">
+      <section id="activite" data-toc="Le clan en mouvement">
       <p class="kicker">Le clan en mouvement</p>
       <div class="motion-head">
         <div class="readout" aria-live="polite">
@@ -832,7 +864,7 @@ footer p { margin: 0 0 4px; max-width: 70em; }
       </details>
     </section>
 
-      <section id="speedruns" hidden>
+      <section id="speedruns" data-toc="Speedruns du clan" hidden>
       <p class="kicker">Speedruns du clan</p>
       <h2>Les victoires les plus rapides</h2>
       <p class="text" id="sr-intro"></p>
@@ -850,7 +882,7 @@ footer p { margin: 0 0 4px; max-width: 70em; }
 
   <div class="view" id="view-membres" hidden>
     <div class="wrap">
-      <section>
+      <section data-toc="L'effectif">
       <p class="kicker ico-equipe">L'effectif</p>
       <h1 class="title" id="crew-title"></h1>
       <div class="tabs modes" id="mode-tabs" role="group" aria-label="Choisir le mode de jeu"></div>
@@ -882,7 +914,7 @@ footer p { margin: 0 0 4px; max-width: 70em; }
       </div>
     </section>
 
-      <section id="elo" hidden>
+      <section id="elo" data-toc="ELO en équipe et FFA" hidden>
       <p class="kicker ico-classement">Classements du clan</p>
       <h2>L'ELO en équipe et en FFA</h2>
       <p class="text" id="elo-intro"></p>
@@ -900,7 +932,7 @@ footer p { margin: 0 0 4px; max-width: 70em; }
       <button class="more" id="elo-more" type="button" hidden></button>
     </section>
 
-      <section id="rangs" hidden>
+      <section id="rangs" data-toc="Rangs du Discord" hidden>
       <p class="kicker ico-medaille">Classement du Discord</p>
       <h2>Les rangs du clan</h2>
       <p class="text">Le total des points comptés par le bot du Discord&nbsp;: toutes les parties publiques [FR], messages et vocal. Les points ne se perdent pas. Seuls les membres qui ont lié leur compte OpenFront avec <strong>/lier</strong> apparaissent ici.</p>
@@ -915,7 +947,7 @@ footer p { margin: 0 0 4px; max-width: 70em; }
 
   <div class="view" id="view-jouer" hidden>
     <div class="wrap">
-      <section id="creneaux">
+      <section id="creneaux" data-toc="Quand jouer">
       <p class="kicker ico-epee">Quand jouer</p>
       <h1 class="title">Trouve du monde au bon moment</h1>
       <p class="text" id="heat-intro"></p>
@@ -935,7 +967,7 @@ footer p { margin: 0 0 4px; max-width: 70em; }
       </div>
     </section>
 
-      <section id="vocal" hidden>
+      <section id="vocal" data-toc="Qui est en vocal" hidden>
       <p class="kicker">En direct du Discord</p>
       <h2>Qui est en vocal&nbsp;?</h2>
       <div class="voice-grid">
@@ -948,7 +980,7 @@ footer p { margin: 0 0 4px; max-width: 70em; }
       </div>
     </section>
 
-      <section id="outils">
+      <section id="outils" data-toc="Boîte à outils">
       <p class="kicker ico-cible">Boîte à outils</p>
       <h2>Prépare tes parties</h2>
       <ul class="tools">
@@ -965,7 +997,7 @@ footer p { margin: 0 0 4px; max-width: 70em; }
 
   <div class="view" id="view-debuter" hidden>
     <div class="wrap">
-      <section>
+      <section data-toc="Guide du débutant">
         <p class="kicker ico-ville">Guide du débutant</p>
         <h1 class="title">Survis à tes premières parties</h1>
         <p class="text">Où apparaître, combien de troupes envoyer, quoi construire en premier&nbsp;: l'essentiel pour tenir jusqu'au bout.</p>
@@ -976,7 +1008,7 @@ footer p { margin: 0 0 4px; max-width: 70em; }
         </nav>
       </section>
 
-      <section class="lesson" id="spawn">
+      <section class="lesson" id="spawn" data-toc="Choisis ton spawn">
         <div>
           <span class="lesson-n" aria-hidden="true">1</span>
           <h2>Choisis ton spawn</h2>
@@ -1002,7 +1034,7 @@ footer p { margin: 0 0 4px; max-width: 70em; }
         </div>
       </section>
 
-      <section class="lesson" id="bots">
+      <section class="lesson" id="bots" data-toc="Mange les bots">
         <div>
           <span class="lesson-n" aria-hidden="true">2</span>
           <h2>Mange les bots</h2>
@@ -1046,7 +1078,7 @@ footer p { margin: 0 0 4px; max-width: 70em; }
         </div>
       </section>
 
-      <section id="modes">
+      <section id="modes" data-toc="Joue ton mode">
         <span class="lesson-n" aria-hidden="true">3</span>
         <div class="motion-head modes-head">
           <h2>Joue ton mode</h2>
@@ -2302,11 +2334,64 @@ $("source").textContent = `Données : API publique d'OpenFront, mises à jour le
   const toggle = (open) => { panel.classList.toggle("open", open); menu.setAttribute("aria-expanded", String(open)); };
   const isPlayer = (t) => t.startsWith("joueur-") && BY_SLUG.has(t.slice(7));
   const fromHash = () => { const h = location.hash.slice(1); return PAGES[h] || isPlayer(h) ? h : "accueil"; };
+
+  /* Sommaire de la page : les parties marquées data-toc, dans la colonne de gauche et au bas du menu.
+     Comme le sommaire du guide, il défile sans changer l'adresse, qui choisit la page. */
+  const rail = $("onpage");
+  const tocLists = [$("onpage-list"), $("links-onpage-list")];
+  let tocView = null;
+  let toc = [];
+  let tocQueued = false;
+  const tocTarget = (el) => el.firstElementChild || el;
+  function tocUpdate() {
+    tocQueued = false;
+    if (!tocView) return;
+    const shown = toc.map((el) => !el.closest("[hidden]"));
+    const count = shown.filter(Boolean).length;
+    tocView.classList.toggle("has-rail", count > 1);
+    // Ne réécrire hidden que s'il change : l'observateur plus bas le surveille.
+    if ($("links-onpage").hidden !== count < 2) $("links-onpage").hidden = count < 2;
+    // La partie en cours : la dernière dont le haut a passé le tiers de l'écran.
+    let cur = shown.indexOf(true);
+    toc.forEach((el, i) => { if (shown[i] && tocTarget(el).getBoundingClientRect().top <= innerHeight * 0.3) cur = i; });
+    for (const list of tocLists) {
+      [...list.children].forEach((li, i) => {
+        if (li.hidden !== !shown[i]) li.hidden = !shown[i];
+        if (i === cur) li.firstElementChild.setAttribute("aria-current", "location");
+        else li.firstElementChild.removeAttribute("aria-current");
+      });
+    }
+  }
+  const tocQueue = () => { if (!tocQueued) { tocQueued = true; requestAnimationFrame(tocUpdate); } };
+  function tocBuild(view) {
+    if (tocView && tocView !== view) tocView.classList.remove("has-rail");
+    tocView = view;
+    toc = [...view.querySelectorAll("[data-toc]")];
+    const items = toc.map((el, i) => `<li><button type="button" data-toc-go="${i}">${esc(el.dataset.toc)}</button></li>`).join("");
+    for (const list of tocLists) list.innerHTML = items;
+    view.append(rail);
+    tocUpdate();
+  }
+  for (const list of tocLists) list.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-toc-go]");
+    if (!b) return;
+    const i = Number(b.dataset.tocGo);
+    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    toggle(false);
+    if (i === toc.findIndex((el) => !el.closest("[hidden]"))) window.scrollTo({ top: 0, behavior });
+    else tocTarget(toc[i]).scrollIntoView({ behavior });
+  });
+  addEventListener("scroll", tocQueue, { passive: true });
+  addEventListener("resize", tocQueue);
+  // Certaines parties n'apparaissent qu'une fois leurs données chargées, comme le vocal du Discord.
+  new MutationObserver(tocQueue).observe($("haut"), { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+
   function show(id, remember) {
     const player = isPlayer(id);
     const view = player ? "joueur" : id;
     if (player) renderPlayer(id.slice(7));
     [...Object.keys(PAGES), "joueur"].forEach((p) => { $(`view-${p}`).hidden = p !== view; });
+    tocBuild($(`view-${view}`));
     $("rejoindre").classList.toggle("compact", view !== "accueil" && view !== "debuter");
     links.forEach((a) => {
       if (a.getAttribute("href") === `#${player || id === "monde" ? "membres" : id}`) a.setAttribute("aria-current", "true");
