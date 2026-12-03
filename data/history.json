@@ -498,17 +498,17 @@
  {
   "date": "2026-12-03",
   "rank": 6,
-  "score": 1452.57,
-  "games": 44020,
-  "wins": 10690,
-  "members": 5155,
+  "score": 1451.45,
+  "games": 44056,
+  "wins": 10699,
+  "members": 5156,
   "above": {
    "tag": "EU",
-   "score": 1632.84
+   "score": 1630.38
   },
   "below": {
    "tag": "NU",
-   "score": 1203.87
+   "score": 1200.68
   }
  }
 ]
