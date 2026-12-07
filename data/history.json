@@ -558,5 +558,21 @@
    "tag": "NU",
    "score": 1214.64
   }
+ },
+ {
+  "date": "2026-12-07",
+  "rank": 6,
+  "score": 1464.72,
+  "games": 44792,
+  "wins": 10879,
+  "members": 5235,
+  "above": {
+   "tag": "EU",
+   "score": 1605.79
+  },
+  "below": {
+   "tag": "NU",
+   "score": 1215.97
+  }
  }
 ]
