@@ -686,6 +686,14 @@ footer p { margin: 0 0 4px; max-width: 70em; }
   .runs .thumb { width: 52px; height: 36px; padding: 2px; border-radius: 6px; }
   .runs td.team { grid-column: 1 / -1; font-size: .92rem; }
   .grade { font-size: 1rem; }
+  /* Les grades de la Marine sont longs (Lieutenant de vaisseau) : sur téléphone, ils passent à la ligne au lieu de
+     pousser la colonne des points hors de l'écran. */
+  .ranks .grade { white-space: normal; overflow-wrap: normal; word-break: normal; line-height: 1.15; font-size: .9rem; max-width: 5.8em; }
+  .ranks .grade-cell { gap: 7px; }
+  .ranks .grade-cell .insignia { width: 24px; height: 24px; }
+  /* La place pour les pseudos : des en-têtes plus serrés et une colonne des places au plus juste. */
+  .ranks th { letter-spacing: .03em; }
+  .ranks th:first-child, .ranks td:first-child { padding-right: 0; }
   .podium { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .card, .card.first, .card.second, .card.third { order: 0; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 14px 16px; }
   .podium .card .n, .podium .card.first .n { font-size: 2.2rem; grid-row: 1 / 3; }
@@ -722,6 +730,13 @@ footer p { margin: 0 0 4px; max-width: 70em; }
     <linearGradient id="ins-blue" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0f1e5a"/><stop offset=".6" stop-color="#2a45b0"/><stop offset="1" stop-color="#5f7fe8"/></linearGradient>
     <linearGradient id="ins-gold" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3a2a08"/><stop offset=".6" stop-color="#7a5a14"/><stop offset="1" stop-color="#b8902e"/></linearGradient>
     <linearGradient id="ins-edge" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7f9dff" stop-opacity=".35"/><stop offset="1" stop-color="#f5f3eb" stop-opacity=".95"/></linearGradient>
+    <!-- Grades de décembre 2026 : la Marine en bleu océan (l'Armée de terre garde ins-blue et ins-edge), le plateau et les
+         franges or des épaulettes, la forme du fourreau d'épaule. -->
+    <linearGradient id="ins-marine" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#04283a"/><stop offset=".6" stop-color="#0b5f7c"/><stop offset="1" stop-color="#2ea3c2"/></linearGradient>
+    <linearGradient id="ins-marine-edge" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#6ed6f0" stop-opacity=".35"/><stop offset="1" stop-color="#f5f3eb" stop-opacity=".95"/></linearGradient>
+    <linearGradient id="ins-pad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7a5a14"/><stop offset=".55" stop-color="#c9a040"/><stop offset="1" stop-color="#f3d98c"/></linearGradient>
+    <linearGradient id="ins-cord" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d98c"/><stop offset="1" stop-color="#9a7424"/></linearGradient>
+    <clipPath id="ins-clip"><path d="M52 172 V56 C52 47 56 41 64 37 L90 22 L116 37 C124 41 128 47 128 56 V172 Z"/></clipPath>
   </defs>
   <symbol id="logo" viewBox="0 0 4401 2600"><path fill="#F5F3EB" d="M0 435.495C0 407.097 23.0211 384.076 51.4191 384.076H2168.82C2191.51 384.076 2213.05 374.087 2227.7 356.768L2506.48 27.308C2521.13 9.9887 2542.67 0 2565.35 0H4349.48C4393.47 0 4417.15 51.6444 4388.44 84.9743L3370.85 1266.51C3354.28 1285.75 3354.23 1314.2 3370.74 1333.49L4065.47 2145.76C4094 2179.12 4070.29 2230.6 4026.39 2230.6H1841.14C1818.67 2230.6 1797.32 2240.4 1782.67 2257.43L1511.23 2573.06C1496.57 2590.1 1475.22 2599.9 1452.75 2599.9H51.4192C23.0212 2599.9 0 2576.88 0 2548.48V435.495Z"/></symbol>
   <symbol id="discord" viewBox="0 0 24 24"><path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.211.375-.445.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></symbol>
@@ -940,6 +955,7 @@ footer p { margin: 0 0 4px; max-width: 70em; }
         <thead><tr><th>Place</th><th class="left">Pseudo</th><th class="left">Rang</th><th>Points</th><th class="opt">Parties [FR]</th></tr></thead>
         <tbody id="rangs-list"></tbody>
       </table>
+      <p class="note" id="rangs-camps" hidden></p>
       <p class="note" id="rangs-note"></p>
     </section>
     </div>
@@ -1440,14 +1456,89 @@ const joinedFmt = fmt({ day: "2-digit", month: "2-digit", year: "2-digit" });
   }
 }
 
-/* Insignes des rangs : le même dessin que les images du bot. Chevrons pour la troupe, galons pour les officiers,
-   étoiles sur fond or pour les généraux ; Soldat n'a que le bouclier. Les échelons II et III gardent l'insigne du grade. */
+/* Insignes des grades de décembre 2026, le dessin de src/insignes.mjs du bot : un même niveau a le même dessin dans les
+   deux camps, seule la couleur change (bleu pour l'Armée de terre, bleu océan pour la Marine), et l'emblème du niveau 1
+   (épées croisées, ancre). Niveaux 1 à 9 : le fourreau d'épaule, un bouton en haut et les galons en bas ; 10 à 12 :
+   l'épaulette de parade à franges or et étoiles argent, le Maréchal avec ses deux bâtons. */
+const INS_CAMP = {
+  terre: { bg: "ins-blue", edge: "ins-edge", stroke: "#7f9dff", emblem: "swords" },
+  marine: { bg: "ins-marine", edge: "ins-marine-edge", stroke: "#6ed6f0", emblem: "anchor" },
+};
+const INS_GOLD = "#f0cf7a", INS_GOLD_DARK = "#9a7424", INS_RED = "#ff3b3b", INS_WHITE = "#f5f3eb";
+const INS_EPAULETTE = "M52 172 V56 C52 47 56 41 64 37 L90 22 L116 37 C124 41 128 47 128 56 V172 Z";
+const INS_MARKS = { 1: ["emblem"], 2: ["chevrons", 2], 3: ["oblique", 1], 4: ["oblique", 2], 5: ["bars", 2], 6: ["bars", 3], 7: ["bars", 4], 8: ["bars", 5, true], 9: ["bars", 5] };
+const insN = (n) => Number(n.toFixed(1));
+const insSpread = (center, gap, n) => Array.from({ length: n }, (_, i) => center + (i - (n - 1) / 2) * gap);
+function insStar(cx, cy, r, metal) {
+  const points = Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.42 : r;
+    return `${insN(cx + rr * Math.cos(a))},${insN(cy + rr * Math.sin(a))}`;
+  });
+  const [fill, stroke] = metal === "silver" ? ["#eef1f6", "#5d6476"] : [INS_GOLD, "#fff6d8"];
+  return `<polygon points="${points.join(" ")}" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>`;
+}
+function insEmblem(kind) {
+  const place = "translate(90 116) scale(.5) translate(-90 -90)";
+  if (kind === "swords") {
+    const sword = (a) => `<g transform="rotate(${a} 90 90)"><path d="M90 26 L97 40 V110 H83 V40 Z" fill="${INS_WHITE}"/><path d="M90 32 V106" stroke="#a9c0ff" stroke-width="2"/><rect x="68" y="110" width="44" height="9" rx="3" fill="${INS_RED}"/><rect x="85" y="119" width="10" height="20" rx="2" fill="#a9c0ff"/><circle cx="90" cy="144" r="7" fill="${INS_RED}"/></g>`;
+    return `<g transform="${place}">${sword(-40)}${sword(40)}</g>`;
+  }
+  return `<g transform="${place}"><circle cx="90" cy="36" r="11" fill="none" stroke="${INS_WHITE}" stroke-width="7"/><rect x="84" y="46" width="12" height="96" rx="3" fill="${INS_WHITE}"/><rect x="58" y="56" width="64" height="11" rx="5" fill="${INS_RED}"/><path d="M44 104 C46 134 66 148 90 148 C114 148 134 134 136 104" fill="none" stroke="${INS_WHITE}" stroke-width="10" stroke-linecap="round"/><path d="M34 114 L44 90 L58 112 Z" fill="${INS_WHITE}"/><path d="M146 114 L136 90 L122 112 Z" fill="${INS_WHITE}"/></g>`;
+}
+// Un galon : un ruban de métal bordé, avec un reflet ; filet : une ligne rouge au milieu (Major, Maître principal).
+function insGalon(x, y, w, h, metal = "gold", filet = false) {
+  const [fill, dark] = metal === "silver" ? ["#e4e8f0", "#8d96a8"] : [INS_GOLD, INS_GOLD_DARK];
+  return `<rect x="${insN(x)}" y="${insN(y)}" width="${insN(w)}" height="${insN(h)}" rx="1.5" fill="${fill}" stroke="${dark}" stroke-width="1.5"/>`
+    + `<rect x="${insN(x + 3)}" y="${insN(y + 2)}" width="${insN(w - 6)}" height="2" fill="#fff" opacity=".45"/>`
+    + (filet ? `<rect x="${insN(x)}" y="${insN(y + h / 2 - 1.75)}" width="${insN(w)}" height="3.5" fill="${INS_RED}"/>` : "");
+}
+function insChevron(y) {
+  const d = `M46 ${insN(y + 26)} L90 ${insN(y)} L134 ${insN(y + 26)}`;
+  return `<path d="${d}" fill="none" stroke="${INS_WHITE}" stroke-width="17" stroke-linejoin="miter" stroke-linecap="butt"/><path d="${d}" fill="none" stroke="${INS_RED}" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/>`;
+}
+function insBatons(cx, cy, length, angle) {
+  const baton = (a) => `<g transform="rotate(${a} ${cx} ${cy})"><rect x="${cx - 6}" y="${cy - length / 2}" width="12" height="${length}" rx="4" fill="#1d3a9e" stroke="#0b1640" stroke-width="1.5"/>`
+    + `<rect x="${cx - 8}" y="${cy - length / 2 - 4}" width="16" height="9" rx="2" fill="${INS_GOLD}"/><rect x="${cx - 8}" y="${cy + length / 2 - 5}" width="16" height="9" rx="2" fill="${INS_GOLD}"/>`
+    + insSpread(cy, length / 4.6, 4).map((y) => `<circle cx="${cx}" cy="${insN(y)}" r="2.4" fill="${INS_GOLD}"/>`).join("") + `</g>`;
+  return baton(-angle) + baton(angle);
+}
+function gradeInsignia(camp, level) {
+  const c = INS_CAMP[camp] ?? INS_CAMP.terre;
+  const open = `<svg class="insignia" viewBox="0 0 180 180" aria-hidden="true">`;
+  if (level >= 10) {
+    const cords = insSpread(90, 9, 12).map((x) => `<rect x="${insN(x - 3.5)}" y="112" width="7" height="${insN(46 - Math.abs(x - 90) * 0.22)}" rx="3.5" fill="url(#ins-cord)" stroke="${INS_GOLD_DARK}" stroke-width="1"/>`).join("");
+    const marks = level === 10 ? [62, 90, 118].map((x) => insStar(x, 98, 12.5, "silver")).join("")
+      : level === 11 ? [[62, 90], [90, 86], [118, 90], [76, 111], [104, 111]].map(([x, y]) => insStar(x, y, 11.5, "silver")).join("")
+      : `<g transform="translate(90 108) scale(.5) translate(-90 -118)">${insBatons(90, 118, 84, 42)}</g>`
+        + Array.from({ length: 7 }, (_, i) => {
+          const a = ((200 + (i * 140) / 6) * Math.PI) / 180;
+          return insStar(90 + 48 * Math.cos(a), 124 + 48 * Math.sin(a), 9, "silver");
+        }).join("");
+    return `${open}${cords}<path d="M72 84 V36 L90 20 L108 36 V84 Z" fill="url(#${c.bg})" stroke="${c.stroke}" stroke-opacity=".35" stroke-width="3"/>`
+      + `<circle cx="90" cy="38" r="6" fill="${INS_GOLD}" stroke="${INS_GOLD_DARK}" stroke-width="2"/>`
+      + `<ellipse cx="90" cy="98" rx="64" ry="30" fill="url(#ins-pad)" stroke="${INS_GOLD_DARK}" stroke-width="3"/>`
+      + `<ellipse cx="90" cy="98" rx="56" ry="23" fill="none" stroke="#fff3cf" stroke-opacity=".5" stroke-width="1.5"/>${marks}</svg>`;
+  }
+  const [kind, count, alternate] = INS_MARKS[level] ?? INS_MARKS[1];
+  const marks = kind === "emblem" ? insEmblem(c.emblem)
+    : kind === "chevrons" ? insSpread(124, 26, count).map(insChevron).join("")
+    : kind === "oblique" ? `<g transform="rotate(-28 90 126)">${insSpread(126, 26, count).map((y) => insGalon(20, y - 8, 140, 16, "gold", count === 2)).join("")}</g>`
+    : Array.from({ length: count }, (_, i) => insGalon(40, 154 - i * 15, 100, 10, alternate && i % 2 ? "silver" : "gold")).join("");
+  return `${open}<path d="${INS_EPAULETTE}" fill="url(#${c.bg})"/><g clip-path="url(#ins-clip)">${marks}</g>`
+    + `<path d="${INS_EPAULETTE}" fill="none" stroke="url(#${c.edge})" stroke-width="5"/>`
+    + `<circle cx="90" cy="46" r="7" fill="${INS_GOLD}" stroke="${INS_GOLD_DARK}" stroke-width="2"/><circle cx="88" cy="44" r="2" fill="#fff" opacity=".6"/></svg>`;
+}
+
+/* Insignes d'avant décembre 2026, tant que le bot n'envoie ni camp ni niveau : chevrons pour la troupe, galons pour
+   les officiers, étoiles sur fond or pour les généraux ; Soldat n'a que le bouclier. Les échelons II et III gardent
+   l'insigne du grade. */
 const GRADE_MARKS = {
   Caporal: ["chevrons", 1], Sergent: ["chevrons", 2], Major: ["chevrons", 3],
   Lieutenant: ["bars", 1], Capitaine: ["bars", 2], Commandant: ["bars", 3], Colonel: ["bars", 4],
   "Général": ["stars", 3], "Maréchal": ["stars", 5],
 };
-function insignia(rank) {
+function insignia(rank, camp = null, level = null) {
+  if (level) return gradeInsignia(camp, level);
   const [kind, n] = GRADE_MARKS[String(rank).replace(/ I+$/, "")] ?? [];
   const spread = (center, gap) => Array.from({ length: n }, (_, i) => center + (i - (n - 1) / 2) * gap);
   const star = (cx, cy, r) => `<polygon points="${Array.from({ length: 10 }, (_, i) => {
@@ -1467,27 +1558,34 @@ function insignia(rank) {
 }
 
 /* Rangs du Discord : le classement du bot, comptes liés seulement */
-const DISCORD_RANKS = new Map((DATA.discord?.players ?? []).filter((p) => p[2]).map(([, , slug, rank, xp, games]) => [slug, { rank, xp, games }]));
+const DISCORD_RANKS = new Map((DATA.discord?.players ?? []).filter((p) => p[2]).map(([, , slug, rank, xp, games, camp, level]) => [slug, { rank, xp, games, camp, level }]));
 // Le joueur à l'honneur de l'accueil porte son rang du Discord quand son compte est lié.
 {
   const leaderRank = DISCORD_RANKS.get(rankingOf("total")[0]?.slug);
   if (leaderRank) {
-    $("hub-crew-grade").innerHTML = `${insignia(leaderRank.rank)}<span>${esc(leaderRank.rank)} sur le Discord</span>`;
+    $("hub-crew-grade").innerHTML = `${insignia(leaderRank.rank, leaderRank.camp, leaderRank.level)}<span>${esc(leaderRank.rank)} sur le Discord</span>`;
     $("hub-crew-grade").hidden = false;
   }
 }
 if (DATA.discord?.players.length) {
   const D = DATA.discord;
-  $("rangs-list").innerHTML = D.players.map(([place, name, slug, rank, xp, games]) => `<tr>
+  $("rangs-list").innerHTML = D.players.map(([place, name, slug, rank, xp, games, camp, level]) => `<tr>
     <td class="dim">${place ?? "–"}</td>
     <td class="left">${!name ? `<span class="anon">Membre anonyme</span>` : slug ? `<a href="#joueur-${slug}">${esc(shortName(name))}</a>` : esc(shortName(name))}</td>
-    <td class="left"><span class="grade-cell">${insignia(rank)}<span class="grade">${esc(rank)}</span></span></td>
+    <td class="left"><span class="grade-cell">${insignia(rank, camp, level)}<span class="grade">${esc(rank)}</span></span></td>
     <td>${int(xp)}</td>
     <td class="dim opt">${int(games)}</td>
   </tr>`).join("");
   const others = Math.max(0, D.ranked - D.players.length);
   const when = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }).format(new Date(D.at));
   $("rangs-note").textContent = `${others ? `${int(others)} autre${others > 1 ? "s" : ""} membre${others > 1 ? "s" : ""} classé${others > 1 ? "s" : ""} sur le Discord n'${others > 1 ? "ont" : "a"} pas encore lié de compte : tape /lier sur le Discord pour apparaître ici. ` : ""}Classement envoyé par le bot le ${when}.`;
+  // Les grades de décembre 2026 : deux camps de même valeur, et le haut de l'échelle en places sur 90 jours.
+  const R = D.grades?.ranks ?? [];
+  const firstSeat = (camp) => R.find((r) => r.camp === camp && r.seats)?.name;
+  if (R.length && firstSeat("terre") && firstSeat("marine")) {
+    $("rangs-camps").textContent = `Deux camps, l'Armée de terre et la Marine, ont chacun leurs grades, de même valeur. À partir de ${firstSeat("terre")} et de ${firstSeat("marine")}, un grade est une place : il faut le minimum de points et de parties, puis être parmi les plus actifs de son camp sur les 90 derniers jours.`;
+    $("rangs-camps").hidden = false;
+  }
   $("rangs").hidden = false;
 }
 
@@ -1514,14 +1612,14 @@ if (DATA.discord?.players.length) {
       $("week-tally").innerHTML = [
         ["Victoires [FR]", int(D.week.wins), since, "couronne"],
         ["Place", ordinal(us.rank), moved > 0 ? `▲ ${places(moved)} en 7 jours` : moved < 0 ? `▼ ${places(-moved)} en 7 jours` : "même place qu'il y a 7 jours", "classement", moved > 0 ? "up" : moved < 0 ? "down" : ""],
-        ["Promotions", int(D.week.promotions), "échelons compris", "medaille"],
+        ["Promotions", int(D.week.promotions), D.grades ? "montées de grade" : "échelons compris", "medaille"],
         ["Nouvelles recrues", D.week.newActive === null ? "–" : int(D.week.newActive), D.week.newActive === null ? "pas de chiffre cette fois" : "arrivées et déjà en jeu", "equipe"],
       ].map(stat).join("");
     }
     $("week-tally").hidden = !D.week;
     const promoHtml = promos.length ? `<div>
       <p class="label">Dernières promotions</p>
-      <ul class="promos">${promos.map(([name, slug, rank, at]) => `<li>${insignia(rank)}<span class="what">${slug ? `<a href="#joueur-${slug}">${esc(shortName(name))}</a>` : `<b>${esc(shortName(name))}</b>`} passe <span class="grade">${esc(rank)}</span></span><time datetime="${esc(at)}">${relDay(at)}</time></li>`).join("")}</ul>
+      <ul class="promos">${promos.map(([name, slug, rank, at, camp, level]) => `<li>${insignia(rank, camp, level)}<span class="what">${slug ? `<a href="#joueur-${slug}">${esc(shortName(name))}</a>` : `<b>${esc(shortName(name))}</b>`} passe <span class="grade">${esc(rank)}</span></span><time datetime="${esc(at)}">${relDay(at)}</time></li>`).join("")}</ul>
     </div>` : "";
     const G = D.gazette;
     const gazetteHtml = G ? `<div>
@@ -1614,32 +1712,70 @@ if (DATA.discord?.players.length) {
   }
 }
 
-/* Carte du rang Discord sur la fiche : l'insigne, les points et ce qu'il manque pour le rang suivant */
-function rankCard({ rank, xp, games }) {
-  const ladder = DATA.discord?.ladder ?? [];
-  const at = ladder.findIndex(([name]) => name === rank);
-  const next = at >= 0 ? ladder[at + 1] : null;
+/* Carte du rang Discord sur la fiche : l'insigne, les points et ce qu'il manque pour le rang suivant.
+   Grades de décembre 2026 : le suivant est le niveau d'au-dessus dans le même camp, puis le Maréchal, commun, après le
+   niveau 11. Un grade à places (seats) se gagne avec un minimum de points et de parties, puis une place parmi les plus
+   actifs de son camp sur 90 jours : pas de « encore X points » pour lui, seulement le minimum. */
+const CAMP_OF = { terre: "de l'Armée de terre", marine: "de la Marine" };
+function nextGrade(camp, level) {
+  const R = DATA.discord?.grades?.ranks ?? [];
+  const top = Math.max(0, ...R.map((r) => r.level));
+  if (!level || level >= top) return null;
+  return level + 1 === top ? R.find((r) => r.level === top) : R.find((r) => r.level === level + 1 && r.camp === (camp ?? "terre"));
+}
+function rankCard({ rank, xp, games, camp = null, level = null }) {
+  const grades = DATA.discord?.grades?.ranks;
+  const missingOf = (needXp, needGames) => [
+    needXp ? `<strong>${int(needXp)} point${needXp > 1 ? "s" : ""}</strong>` : "",
+    needGames ? `<strong>${int(needGames)} partie${needGames > 1 ? "s" : ""}</strong>` : "",
+  ].filter(Boolean).join(" et ");
+  const bar = (from, to) => `<div class="rank-bar"><i style="width:${(Math.min(1, Math.max(0, (xp - from) / Math.max(1, to - from))) * 100).toFixed(1)}%"></i></div>`;
   let progress = "";
-  if (next) {
-    const from = ladder[at][1];
-    const share = Math.min(1, Math.max(0, (xp - from) / Math.max(1, next[1] - from)));
-    const needXp = Math.max(0, next[1] - xp);
-    const needGames = Math.max(0, next[2] - games);
-    const missing = [
-      needXp ? `<strong>${int(needXp)} point${needXp > 1 ? "s" : ""}</strong>` : "",
-      needGames ? `<strong>${int(needGames)} partie${needGames > 1 ? "s" : ""}</strong>` : "",
-    ].filter(Boolean).join(" et ");
-    progress = `<div class="next">
+  let label = "Rang du Discord";
+  if (grades?.length && level) {
+    const current = grades.find((r) => r.level === level && (r.camp === camp || r.camp === null)) ?? grades.find((r) => r.name === rank);
+    const next = nextGrade(camp, level);
+    const campName = camp && DATA.discord.grades.camps?.[camp];
+    if (campName) label = `Rang du Discord · ${esc(campName)}`;
+    const amongOf = (g) => g.seats === 1
+      ? (g.camp ? `le plus actif ${CAMP_OF[g.camp] ?? "de son camp"}` : "le plus actif du clan")
+      : `parmi les ${int(g.seats)} plus actifs ${CAMP_OF[g.camp] ?? "de son camp"}`;
+    const held = current?.seats ? `<p class="left">Grade à places : il se garde en restant ${amongOf(current)} sur 90 jours.</p>` : "";
+    if (next) {
+      const missing = missingOf(Math.max(0, next.xp - xp), Math.max(0, next.games - games));
+      const among = amongOf(next);
+      const text = !next.seats
+        ? (missing ? `Encore ${missing} pour passer ${esc(next.name)}.` : `Passe ${esc(next.name)} au prochain passage du bot.`)
+        : missing
+          ? `Pour ${esc(next.name)}, un grade à places : encore ${missing} pour le minimum, puis être ${among} sur 90 jours.`
+          : `Minimum atteint pour ${esc(next.name)}, un grade à places : reste à être ${among} sur 90 jours.`;
+      progress = `<div class="next">
+      <div class="next-row"><span>${esc(rank)}</span><b>${esc(next.name)} · ${next.seats ? "minimum " : ""}${int(next.xp)} points</b></div>
+      ${bar(current?.xp ?? 0, next.xp)}
+      <p class="left">${text}</p>${held}
+    </div>`;
+    } else {
+      progress = `<div class="next"><p class="left">Le plus haut rang du clan.</p>${held}</div>`;
+    }
+  } else {
+    // Avant décembre 2026 : l'échelle unique du bot, [nom, points, parties], échelons compris.
+    const ladder = DATA.discord?.ladder ?? [];
+    const at = ladder.findIndex(([name]) => name === rank);
+    const next = at >= 0 ? ladder[at + 1] : null;
+    if (next) {
+      const missing = missingOf(Math.max(0, next[1] - xp), Math.max(0, next[2] - games));
+      progress = `<div class="next">
       <div class="next-row"><span>${esc(rank)}</span><b>${esc(next[0])} · ${int(next[1])} points</b></div>
-      <div class="rank-bar"><i style="width:${(share * 100).toFixed(1)}%"></i></div>
+      ${bar(ladder[at][1], next[1])}
       <p class="left">${missing ? `Encore ${missing} pour passer ${esc(next[0])}.` : `Passe ${esc(next[0])} au prochain passage du bot.`}</p>
     </div>`;
-  } else if (at >= 0) {
-    progress = `<div class="next"><p class="left">Le plus haut rang du clan.</p></div>`;
+    } else if (at >= 0) {
+      progress = `<div class="next"><p class="left">Le plus haut rang du clan.</p></div>`;
+    }
   }
   return `<div class="rank-card${progress ? "" : " solo"}">
-    <div class="who">${insignia(rank)}<div>
-      <p class="label">Rang du Discord</p>
+    <div class="who">${insignia(rank, camp, level)}<div>
+      <p class="label">${label}</p>
       <span class="grade">${esc(rank)}</span>
       <p class="pts"><b>${int(xp)}</b> points au total · ${int(games)} parties [FR]</p>
     </div></div>

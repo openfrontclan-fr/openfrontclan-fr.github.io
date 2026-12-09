@@ -105,12 +105,33 @@ const publicName = (p) => {
   };
 };
 
+// Les grades de décembre 2026 : deux camps, un niveau de 1 à 12. Le Maréchal, commun, n'a pas de camp (null). Un
+// envoi d'avant n'a ni camp ni niveau : null partout, et le site garde alors les anciens insignes.
+const CAMP_IDS = ["terre", "marine"];
+const campOf = (v) => (CAMP_IDS.includes(v) ? v : null);
+const levelOf = (v) => (Number.isInteger(v) && v >= 1 && v <= 20 ? v : null);
+
 // Ce que le bot envoie en plus du classement, chaque partie facultative.
 function discordExtras() {
-  // L'échelle des rangs : [nom, points, parties], du plus bas au plus haut. Sert à la progression des fiches.
+  // L'échelle des rangs : [nom, points, parties], du plus bas au plus haut. Sert à la progression des fiches quand le bot
+  // n'envoie pas encore grades.
   const ladder = (Array.isArray(sent.ladder) ? sent.ladder : []).slice(0, 60).flatMap((r) =>
     Array.isArray(r) && text(r[0], 40) ? [[text(r[0], 40), count(r[1]), count(r[2])]] : [],
   ).sort((a, b) => a[1] - b[1]);
+  // L'échelle par camp et par niveau. seats : le nombre de places d'un grade gagné sur les 90 derniers jours (par camp,
+  // pour tout le clan au Maréchal), null pour un grade aux points.
+  const sentGrades = sent.grades;
+  const ranks = (Array.isArray(sentGrades?.ranks) ? sentGrades.ranks : []).slice(0, 60).flatMap((r) => {
+    const name = text(r?.name, 40);
+    const level = levelOf(r?.level);
+    return name && level
+      ? [{ name, camp: campOf(r.camp), level, category: text(r.category, 40) || null, xp: count(r.xp), games: count(r.games),
+          seats: Number.isInteger(r.seats) && r.seats > 0 ? r.seats : null }]
+      : [];
+  }).sort((a, b) => a.level - b.level);
+  const grades = ranks.length
+    ? { camps: Object.fromEntries(CAMP_IDS.map((id) => [id, text(sentGrades.camps?.[id], 40) || null])), ranks }
+    : null;
   // Les 7 derniers jours, comptés par le bot depuis week.start. newActive vaut null quand l'API d'OpenFront n'a pas répondu.
   const w = sent.week;
   const week = w && isoDate(w.start)
@@ -119,20 +140,21 @@ function discordExtras() {
         wins: count(w.wins),
         promotions: count(w.promotions),
         newActive: Number.isFinite(w.newActive) ? count(w.newActive) : null,
-        // Le podium des 7 jours : [pseudo, lien de la fiche ou null, rang, points, victoires, parties], dans l'ordre du bot.
+        // Le podium des 7 jours : [pseudo, lien de la fiche ou null, rang, points, victoires, parties, camp, niveau], dans
+        // l'ordre du bot.
         top: (Array.isArray(w.top) ? w.top : []).slice(0, 3).flatMap((p) => {
           const rank = text(p?.rank, 40);
           const { name, linked } = publicName(p);
-          return typeof p?.publicId === "string" && rank && name ? [[name, linked, rank, count(p.xp), count(p.wins), count(p.games)]] : [];
+          return typeof p?.publicId === "string" && rank && name ? [[name, linked, rank, count(p.xp), count(p.wins), count(p.games), campOf(p.camp), levelOf(p.level)]] : [];
         }),
       }
     : null;
-  // Les dernières promotions : [pseudo, lien de la fiche ou null, rang, date]. Un membre anonyme n'y figure pas.
+  // Les dernières promotions : [pseudo, lien de la fiche ou null, rang, date, camp, niveau]. Un membre anonyme n'y figure pas.
   const promotions = (Array.isArray(sent.promotions) ? sent.promotions : []).slice(0, 30).flatMap((p) => {
     const rank = text(p?.rank, 40);
     const at = isoDate(p?.at);
     const { name, linked } = publicName(p);
-    return typeof p?.publicId === "string" && rank && at && name ? [[name, linked, rank, at]] : [];
+    return typeof p?.publicId === "string" && rank && at && name ? [[name, linked, rank, at, campOf(p.camp), levelOf(p.level)]] : [];
   }).sort((a, b) => b[3].localeCompare(a[3])).slice(0, 8);
   // La dernière gazette : son nom, sa date, quelques lignes de texte brut et le lien du message sur Discord.
   const g = sent.gazette;
@@ -144,7 +166,7 @@ function discordExtras() {
         url: typeof g.url === "string" && /^https:\/\/discord\.com\/channels\/\d+\/\d+(\/\d+)?$/.test(g.url) ? g.url : null,
       }
     : null;
-  return { ladder, week, promotions, gazette };
+  return { ladder, grades, week, promotions, gazette };
 }
 
 const discord = Array.isArray(sent?.players) && !Number.isNaN(Date.parse(sent.generatedAt))
@@ -155,7 +177,7 @@ const discord = Array.isArray(sent?.players) && !Number.isNaN(Date.parse(sent.ge
         const rank = text(p.rank, 40);
         if (typeof p.publicId !== "string" || !rank) return [];
         const { name, linked } = publicName(p);
-        return [[count(p.position) || null, name, linked, rank, count(p.xp), count(p.games)]];
+        return [[count(p.position) || null, name, linked, rank, count(p.xp), count(p.games), campOf(p.camp), levelOf(p.level)]];
       }),
       ...discordExtras(),
     }
