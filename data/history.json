@@ -642,17 +642,17 @@
  {
   "date": "2026-12-12",
   "rank": 6,
-  "score": 1490.34,
-  "games": 46070,
-  "wins": 11270,
-  "members": 5331,
+  "score": 1487.8,
+  "games": 46063,
+  "wins": 11271,
+  "members": 5332,
   "above": {
    "tag": "AST",
-   "score": 1542.12
+   "score": 1540.12
   },
   "below": {
    "tag": "NU",
-   "score": 1281.07
+   "score": 1282.73
   }
  }
 ]
