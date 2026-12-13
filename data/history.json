@@ -658,17 +658,17 @@
  {
   "date": "2026-12-13",
   "rank": 6,
-  "score": 1485.11,
-  "games": 46236,
-  "wins": 11331,
-  "members": 5357,
+  "score": 1482.45,
+  "games": 46238,
+  "wins": 11333,
+  "members": 5362,
   "above": {
    "tag": "AST",
-   "score": 1529.4
+   "score": 1530.35
   },
   "below": {
    "tag": "NU",
-   "score": 1299.37
+   "score": 1294.94
   }
  }
 ]
