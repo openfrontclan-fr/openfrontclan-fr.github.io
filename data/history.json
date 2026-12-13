@@ -654,5 +654,21 @@
    "tag": "NU",
    "score": 1304.27
   }
+ },
+ {
+  "date": "2026-12-13",
+  "rank": 6,
+  "score": 1486.54,
+  "games": 46233,
+  "wins": 11330,
+  "members": 5357,
+  "above": {
+   "tag": "AST",
+   "score": 1530.66
+  },
+  "below": {
+   "tag": "NU",
+   "score": 1300.68
+  }
  }
 ]
