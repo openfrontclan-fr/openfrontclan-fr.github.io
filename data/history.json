@@ -673,18 +673,18 @@
  },
  {
   "date": "2026-12-14",
-  "rank": 6,
-  "score": 1506.51,
-  "games": 46402,
-  "wins": 11379,
-  "members": 5380,
+  "rank": 5,
+  "score": 1511.84,
+  "games": 46450,
+  "wins": 11407,
+  "members": 5388,
   "above": {
-   "tag": "AST",
-   "score": 1511.82
+   "tag": "EU",
+   "score": 1582.51
   },
   "below": {
-   "tag": "NU",
-   "score": 1330.02
+   "tag": "AST",
+   "score": 1507.07
   }
  }
 ]
