@@ -674,17 +674,17 @@
  {
   "date": "2026-12-14",
   "rank": 5,
-  "score": 1511.84,
-  "games": 46450,
-  "wins": 11407,
-  "members": 5388,
+  "score": 1516.33,
+  "games": 46487,
+  "wins": 11405,
+  "members": 5394,
   "above": {
    "tag": "EU",
-   "score": 1582.51
+   "score": 1579.04
   },
   "below": {
    "tag": "AST",
-   "score": 1507.07
+   "score": 1502.28
   }
  }
 ]
