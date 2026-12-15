@@ -690,17 +690,17 @@
  {
   "date": "2026-12-15",
   "rank": 5,
-  "score": 1511.9,
-  "games": 46557,
-  "wins": 11435,
-  "members": 5400,
+  "score": 1509.2,
+  "games": 46585,
+  "wins": 11453,
+  "members": 5406,
   "above": {
    "tag": "EU",
-   "score": 1561.88
+   "score": 1557.01
   },
   "below": {
    "tag": "AST",
-   "score": 1485.41
+   "score": 1481.18
   }
  }
 ]
