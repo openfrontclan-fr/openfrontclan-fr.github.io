@@ -706,17 +706,17 @@
  {
   "date": "2026-12-16",
   "rank": 5,
-  "score": 1504.6,
-  "games": 46573,
-  "wins": 11465,
-  "members": 5410,
+  "score": 1500.88,
+  "games": 46579,
+  "wins": 11468,
+  "members": 5413,
   "above": {
    "tag": "EU",
-   "score": 1547.87
+   "score": 1543.08
   },
   "below": {
    "tag": "AST",
-   "score": 1475.05
+   "score": 1468.74
   }
  }
 ]
