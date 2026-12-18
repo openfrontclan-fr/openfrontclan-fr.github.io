@@ -591,6 +591,35 @@ footer p { margin: 0 0 4px; max-width: 70em; }
 .insignia { display: block; flex: none; width: 64px; height: 64px; }
 .grade-cell { display: inline-flex; align-items: center; gap: 10px; }
 .grade-cell .insignia { width: 28px; height: 28px; }
+/* La pyramide des grades : un étage par catégorie (Maréchal, État-major… Militaires du rang), son nom collé contre la
+   pente. Chaque membre au pseudo public y est une brique dans le métal de son étage (--metal : or en haut, argent au
+   milieu, bronze en bas), avec un liseré à la couleur de son camp ; les deux étages du haut (.lead) ont des briques
+   plus grandes, le Maréchal (.apex) un halo. Le script donne à chaque étage la
+   largeur de ses briques, au moins celle de l'étage du dessus plus un pas (.measure sert à mesurer leur largeur
+   naturelle). Un étage sur plusieurs lignes (.rows) y répartit ses briques à parts égales (--per par ligne). */
+.rangs-view { display: inline-flex; margin-top: 28px; }
+.pyramid { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 5px; }
+.band { --metal: #b4bdd2; display: grid; grid-template-columns: minmax(8rem, 1fr) auto minmax(8rem, 1fr); align-items: center; column-gap: 14px; }
+.band-name { margin: 0; color: color-mix(in oklab, var(--metal) 55%, var(--muted)); font-size: .7rem; font-weight: 600; letter-spacing: .1em; line-height: 1.3; text-transform: uppercase; text-align: right; }
+.band-who { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.band-who.rows li { flex: 1 1 calc((100% - (var(--per) - 1) * 5px) / var(--per)); }
+.pyramid.measure .band-who { width: max-content !important; }
+.pyramid.measure .band-who li { flex: none !important; }
+.band-who li { --camp: var(--blue); position: relative; flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 6px 10px; font-size: .84rem; line-height: 1.3; border-radius: 5px; background: linear-gradient(180deg, color-mix(in oklab, var(--metal) 30%, #0f1528), color-mix(in oklab, var(--metal) 9%, #0a0e1b)); border: 1px solid color-mix(in oklab, var(--metal) 38%, transparent); border-left: 3px solid var(--camp); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--metal) 32%, transparent), 0 2px 0 rgb(0 0 0 / .45); transition: border-color .2s, transform .2s; }
+.band-who li.marine, .pyramid-legend .dot.marine { --camp: #6ed6f0; }
+.band-who li.top { --camp: #f0cf7a; }
+.band-who li.empty { background: none; border: 1px dashed color-mix(in oklab, var(--metal) 34%, transparent); box-shadow: none; color: var(--muted); font-size: .8rem; font-style: italic; }
+.band-who li:not(.empty):hover { border-color: var(--metal); border-left-color: var(--camp); transform: translateY(-1px); }
+.band-who .insignia { width: 18px; height: 18px; }
+.band.lead .band-who li { padding: 8px 15px; }
+.band.lead .band-who :is(a, .who) { font: 400 1.02rem/1.1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
+.band.lead .insignia { width: 24px; height: 24px; }
+.band.apex .band-who li:not(.empty) { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--metal) 45%, transparent), 0 2px 0 rgb(0 0 0 / .45), 0 0 30px color-mix(in oklab, var(--metal) 24%, transparent); }
+.band-who a, .band-who .who { min-width: 0; overflow: hidden; text-overflow: ellipsis; text-decoration: none; font-weight: 500; white-space: nowrap; }
+.band-who a::after { content: ""; position: absolute; inset: 0; }
+.pyramid-legend { text-align: center; }
+.pyramid-legend .dot { --camp: var(--blue); display: inline-block; width: 9px; height: 9px; margin: 0 6px 0 4px; border-radius: 50%; background: var(--camp); vertical-align: 1px; }
+.pyramid-legend .sep { margin: 0 6px; }
 .rank-card { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 36px; margin: 28px 0 36px; padding: 22px 26px; max-width: 820px; border: 1px solid var(--line); border-radius: 18px; background: var(--raise); }
 .rank-card.solo { width: fit-content; max-width: 100%; padding-right: 40px; }
 .rank-card .who { display: flex; align-items: center; gap: 18px; min-width: 0; }
@@ -690,6 +719,17 @@ footer p { margin: 0 0 4px; max-width: 70em; }
      pousser la colonne des points hors de l'écran. */
   .ranks .grade { white-space: normal; overflow-wrap: normal; word-break: normal; line-height: 1.15; font-size: .9rem; max-width: 5.8em; }
   .ranks .grade-cell { gap: 7px; }
+  .pyramid { gap: 6px; }
+  .band { grid-template-columns: minmax(0, 1fr); row-gap: 3px; }
+  .band-name { text-align: center; font-size: .66rem; }
+  /* Sur téléphone, les noms d'étage passent au-dessus de leurs briques. */
+  .band-who { justify-self: center; }
+  .band-who li { gap: 4px; font-size: .78rem; padding: 4px 5px; }
+  .band.lead .band-who li { padding: 6px 12px; }
+  .band.lead .band-who :is(a, .who) { font-size: .94rem; }
+  /* Sous les deux étages du haut, la place va aux pseudos : le liseré dit déjà le camp. */
+  .band:not(.lead) .band-who .insignia { display: none; }
+  .pyramid-legend { padding-left: 0; }
   .ranks .grade-cell .insignia { width: 24px; height: 24px; }
   /* La place pour les pseudos : des en-têtes plus serrés et une colonne des places au plus juste. */
   .ranks th { letter-spacing: .03em; }
@@ -897,6 +937,25 @@ footer p { margin: 0 0 4px; max-width: 70em; }
 
   <div class="view" id="view-membres" hidden>
     <div class="wrap">
+      <section id="rangs" data-toc="Rangs du Discord" hidden>
+      <p class="kicker ico-medaille">Classement du Discord</p>
+      <h2>Les rangs du clan</h2>
+      <p class="text" id="rangs-intro">Le total des points comptés par le bot du Discord&nbsp;: toutes les parties publiques [FR], messages et vocal. Les points ne se perdent pas. Seuls les membres qui ont lié leur compte OpenFront avec <strong>/lier</strong> apparaissent ici.</p>
+      <div class="tabs rangs-view" id="rangs-view" role="group" aria-label="Choisir l'affichage des rangs" hidden>
+        <button data-rview="pyramide" aria-pressed="true">Pyramide</button>
+        <button data-rview="classement" aria-pressed="false">Classement</button>
+      </div>
+      <ol class="pyramid" id="rangs-pyramid" aria-label="Les grades, du plus haut au plus bas" hidden></ol>
+      <p class="note pyramid-legend" id="rangs-legend" hidden><span class="dot terre"></span>Armée de terre <span class="dot marine"></span>Marine <span class="sep">·</span> le grade et les points au survol d'un pseudo</p>
+      <table class="ranks" id="rangs-table">
+        <thead><tr><th>Place</th><th class="left">Pseudo</th><th class="left">Rang</th><th>Points</th><th class="opt" id="rangs-last">Parties [FR]</th></tr></thead>
+        <tbody id="rangs-list"></tbody>
+      </table>
+      <p class="note" id="rangs-rules" hidden></p>
+      <p class="note" id="rangs-camps" hidden></p>
+      <p class="note" id="rangs-note"></p>
+    </section>
+
       <section data-toc="L'effectif">
       <p class="kicker ico-equipe">L'effectif</p>
       <h1 class="title" id="crew-title"></h1>
@@ -945,19 +1004,6 @@ footer p { margin: 0 0 4px; max-width: 70em; }
         </div>
       </div>
       <button class="more" id="elo-more" type="button" hidden></button>
-    </section>
-
-      <section id="rangs" data-toc="Rangs du Discord" hidden>
-      <p class="kicker ico-medaille">Classement du Discord</p>
-      <h2>Les rangs du clan</h2>
-      <p class="text" id="rangs-intro">Le total des points comptés par le bot du Discord&nbsp;: toutes les parties publiques [FR], messages et vocal. Les points ne se perdent pas. Seuls les membres qui ont lié leur compte OpenFront avec <strong>/lier</strong> apparaissent ici.</p>
-      <table class="ranks">
-        <thead><tr><th>Place</th><th class="left">Pseudo</th><th class="left">Rang</th><th>Points</th><th class="opt" id="rangs-last">Parties [FR]</th></tr></thead>
-        <tbody id="rangs-list"></tbody>
-      </table>
-      <p class="note" id="rangs-rules" hidden></p>
-      <p class="note" id="rangs-camps" hidden></p>
-      <p class="note" id="rangs-note"></p>
     </section>
     </div>
   </div>
@@ -1610,6 +1656,73 @@ if (DATA.discord?.players.length) {
     const needGames = R.some((r) => r.games > 0);
     $("rangs-camps").textContent = `Deux camps, l'Armée de terre et la Marine, ont chacun leurs grades, de même valeur. À partir de ${firstSeat("terre")} et de ${firstSeat("marine")}, un grade est une place : il faut le minimum de points${needGames ? " et de parties" : ""}, puis être parmi ${!D.rules ? "les plus actifs de son camp sur les 90 derniers jours" : D.rules.seatDays ? `ceux de son camp qui ont rapporté le plus de points sur les ${int(D.rules.seatDays)} derniers jours` : "ceux de son camp qui ont le plus de points"}.`;
     $("rangs-camps").hidden = false;
+  }
+  // La pyramide des grades, quand le bot envoie les niveaux : un étage par catégorie de grades, du Maréchal aux
+  // militaires du rang, avec les membres au pseudo public, du plus haut grade au plus bas puis par points. Le grade et
+  // les points s'affichent au survol ; le classement complet, anonymes compris, reste à un clic.
+  const top = Math.max(0, ...R.map((r) => r.level ?? 0));
+  if (top > 1 && D.players.every((p) => p[7])) {
+    const bands = [];
+    for (let level = top; level >= 1; level--) {
+      const g = R.find((r) => r.level === level);
+      if (!g) continue;
+      const name = g.category || g.name;
+      if (bands.at(-1)?.name === name) bands.at(-1).levels.push(level);
+      else bands.push({ name, levels: [level] });
+    }
+    // Le métal de chaque étage : or pour les trois du haut, bronze pour les deux du bas (le bronze du Soldat sur le
+    // Discord), argent entre les deux.
+    const metal = (i) => i < 3 ? ["#f0cf7a", "#e2bd5e", "#cfa84a"][i] : i >= bands.length - 2 ? ["#c9a27e", "#b08060"][i - bands.length + 2] : ["#dde3ef", "#b9c2d6"][(i - 3) % 2];
+    $("rangs-pyramid").innerHTML = bands.map((b, i) => {
+      const all = D.players.filter((p) => b.levels.includes(p[7]));
+      const chips = all.filter((p) => p[1]).sort((x, y) => y[7] - x[7] || y[4] - x[4]).map(([, name, slug, rank, xp, , camp, level, wins = null]) => {
+        const tip = `${esc(rank)}<br>${int(xp)} point${xp > 1 ? "s" : ""}${rules && wins !== null ? ` · ${int(wins)} victoire${wins > 1 ? "s" : ""} [FR]` : ""}`;
+        const label = slug ? `<a href="#joueur-${slug}">${esc(shortName(name))}</a>` : `<span class="who">${esc(shortName(name))}</span>`;
+        return `<li class="${camp ?? "top"}" data-tip="${esc(tip)}">${insignia(rank, camp, level)}${label}</li>`;
+      }).join("");
+      return `<li class="band${i === 0 ? " apex lead" : i === 1 ? " lead" : ""}" style="--metal:${metal(i)}"><p class="band-name">${esc(b.name)}</p><ul class="band-who">${chips || `<li class="empty">${all.length ? "Aucun pseudo public" : "Personne pour l'instant"}</li>`}</ul></li>`;
+    }).join("");
+    // Chaque étage prend la largeur de ses briques sur une ligne, et au moins celle de l'étage du dessus plus un pas :
+    // la pyramide garde sa forme sans étage à moitié vide. Trop de monde pour une ligne : l'étage prend toute la largeur
+    // permise et ses briques se répartissent à parts égales sur les lignes.
+    const pyramid = $("rangs-pyramid");
+    const fit = () => {
+      const width = pyramid.clientWidth;
+      if (!width) return;
+      const stacked = matchMedia("(max-width: 720px)").matches;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const max = stacked ? width : width - 2 * (8 * rem + 14);
+      const floors = [...pyramid.querySelectorAll(".band-who")];
+      pyramid.classList.add("measure");
+      const natural = floors.map((ul) => ul.getBoundingClientRect().width);
+      pyramid.classList.remove("measure");
+      let above = 0;
+      floors.forEach((ul, i) => {
+        const w = Math.min(max, Math.max(natural[i], above ? above + (stacked ? 18 : 40) : 0));
+        const lines = Math.ceil(natural[i] / w - 0.001);
+        // Arrondi au pixel supérieur : une fraction de pixel en moins renverrait la dernière brique à la ligne.
+        ul.style.width = `${Math.ceil(w) + 1}px`;
+        ul.classList.toggle("rows", lines > 1);
+        ul.style.setProperty("--per", Math.ceil(ul.children.length / lines));
+        above = w;
+      });
+    };
+    // Seul un changement de largeur relance le calcul : la hauteur bouge justement à cause de lui.
+    let seen = 0;
+    new ResizeObserver(([e]) => {
+      if (e.contentRect.width !== seen) { seen = e.contentRect.width; fit(); }
+    }).observe(pyramid);
+    // Les pseudos changent de largeur quand Inter arrive : on remesure.
+    document.fonts?.ready.then(fit);
+    document.fonts?.addEventListener?.("loadingdone", fit);
+    const show = (view) => {
+      document.querySelectorAll("[data-rview]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rview === view)));
+      $("rangs-pyramid").hidden = $("rangs-legend").hidden = view !== "pyramide";
+      $("rangs-table").hidden = view === "pyramide";
+    };
+    document.querySelectorAll("[data-rview]").forEach((b) => b.addEventListener("click", () => show(b.dataset.rview)));
+    show("pyramide");
+    $("rangs-view").hidden = false;
   }
   $("rangs").hidden = false;
 }
