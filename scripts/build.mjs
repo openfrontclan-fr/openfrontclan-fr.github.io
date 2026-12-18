@@ -186,6 +186,9 @@ function discordExtras() {
           count(e?.teams) > 1 && count(e.players) > 0 ? [[count(e.teams), count(e.players), text(e.mode, 20) || null, count(e.points)]] : []),
         pillar,
         medal: text(r.medal, 40) || null,
+        // Les places des grands grades : sur les points des seatDays derniers jours, ou au total (null). Sans ce champ,
+        // les 90 jours du premier envoi de la refonte.
+        seatDays: "seatDays" in r ? count(r.seatDays) || null : 90,
       }
     : null;
   return { ladder, grades, week, promotions, gazette, rules };

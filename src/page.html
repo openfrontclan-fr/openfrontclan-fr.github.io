@@ -1603,12 +1603,12 @@ if (DATA.discord?.players.length) {
   const others = Math.max(0, D.ranked - D.players.length);
   const when = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }).format(new Date(D.at));
   $("rangs-note").textContent = `${others ? `${int(others)} autre${others > 1 ? "s" : ""} membre${others > 1 ? "s" : ""} classé${others > 1 ? "s" : ""} sur le Discord n'${others > 1 ? "ont" : "a"} pas encore lié de compte : tape /lier sur le Discord pour apparaître ici. ` : ""}Classement envoyé par le bot le ${when}.`;
-  // Les grades de décembre 2026 : deux camps de même valeur, et le haut de l'échelle en places sur 90 jours.
+  // Les grades de décembre 2026 : deux camps de même valeur, et le haut de l'échelle en places.
   const R = D.grades?.ranks ?? [];
   const firstSeat = (camp) => R.find((r) => r.camp === camp && r.seats)?.name;
   if (R.length && firstSeat("terre") && firstSeat("marine")) {
     const needGames = R.some((r) => r.games > 0);
-    $("rangs-camps").textContent = `Deux camps, l'Armée de terre et la Marine, ont chacun leurs grades, de même valeur. À partir de ${firstSeat("terre")} et de ${firstSeat("marine")}, un grade est une place : il faut le minimum de points${needGames ? " et de parties" : ""}, puis être parmi ${D.rules ? "ceux de son camp qui ont rapporté le plus de points" : "les plus actifs de son camp"} sur les 90 derniers jours.`;
+    $("rangs-camps").textContent = `Deux camps, l'Armée de terre et la Marine, ont chacun leurs grades, de même valeur. À partir de ${firstSeat("terre")} et de ${firstSeat("marine")}, un grade est une place : il faut le minimum de points${needGames ? " et de parties" : ""}, puis être parmi ${!D.rules ? "les plus actifs de son camp sur les 90 derniers jours" : D.rules.seatDays ? `ceux de son camp qui ont rapporté le plus de points sur les ${int(D.rules.seatDays)} derniers jours` : "ceux de son camp qui ont le plus de points"}.`;
     $("rangs-camps").hidden = false;
   }
   $("rangs").hidden = false;
@@ -1740,8 +1740,8 @@ if (DATA.discord?.players.length) {
 /* Carte du rang Discord sur la fiche : l'insigne, les points et ce qu'il manque pour le rang suivant.
    Grades de décembre 2026 : le suivant est le niveau d'au-dessus dans le même camp, puis le Maréchal, commun, après le
    niveau 11. Un grade à places (seats) se gagne avec un minimum de points (et de parties avant décembre 2026), puis une
-   place parmi ceux de son camp qui ont rapporté le plus sur 90 jours (les plus actifs avant décembre 2026) : pas de
-   « encore X points » pour lui, seulement le minimum. */
+   place parmi ceux de son camp qui ont le plus de points, au total ou sur rules.seatDays jours (les plus actifs sur 90
+   jours avant décembre 2026) : pas de « encore X points » pour lui, seulement le minimum. */
 const CAMP_OF = { terre: "de l'Armée de terre", marine: "de la Marine" };
 function nextGrade(camp, level) {
   const R = DATA.discord?.grades?.ranks ?? [];
@@ -1763,22 +1763,26 @@ function rankCard({ rank, xp, games, camp = null, level = null, wins = null }) {
     const next = nextGrade(camp, level);
     const campName = camp && DATA.discord.grades.camps?.[camp];
     if (campName) label = `Rang du Discord · ${esc(campName)}`;
-    // Depuis décembre 2026, les places vont à ceux qui ont rapporté le plus de points des victoires sur 90 jours.
+    // Depuis décembre 2026, les places vont à ceux qui ont le plus de points des victoires : au total (seatDays null), ou
+    // sur les seatDays derniers jours. Avant, aux plus actifs sur 90 jours.
     const best = Boolean(DATA.discord.rules);
+    const seatDays = best ? DATA.discord.rules.seatDays : 90;
+    const span = seatDays ? ` sur ${int(seatDays)} jours` : "";
+    const [one, many] = seatDays ? ["qui a rapporté le plus", "qui ont rapporté le plus"] : ["qui a le plus de points", "qui ont le plus de points"];
     const amongOf = (g) => g.seats === 1
-      ? (g.camp ? `${best ? "celui " : "le plus actif "}${CAMP_OF[g.camp] ?? "de son camp"}${best ? " qui a rapporté le plus" : ""}` : best ? "celui du clan qui a rapporté le plus" : "le plus actif du clan")
+      ? (g.camp ? `${best ? "celui " : "le plus actif "}${CAMP_OF[g.camp] ?? "de son camp"}${best ? ` ${one}` : ""}` : best ? `celui du clan ${one}` : "le plus actif du clan")
       : best
-        ? `parmi les ${int(g.seats)} ${CAMP_OF[g.camp] ?? "de son camp"} qui ont rapporté le plus`
+        ? `parmi les ${int(g.seats)} ${CAMP_OF[g.camp] ?? "de son camp"} ${many}`
         : `parmi les ${int(g.seats)} plus actifs ${CAMP_OF[g.camp] ?? "de son camp"}`;
-    const held = current?.seats ? `<p class="left">Grade à places : il se garde en restant ${amongOf(current)} sur 90 jours.</p>` : "";
+    const held = current?.seats ? `<p class="left">Grade à places : il se garde en restant ${amongOf(current)}${span}.</p>` : "";
     if (next) {
       const missing = missingOf(Math.max(0, next.xp - xp), Math.max(0, next.games - games));
       const among = amongOf(next);
       const text = !next.seats
         ? (missing ? `Encore ${missing} pour passer ${esc(next.name)}.` : `Passe ${esc(next.name)} au prochain passage du bot.`)
         : missing
-          ? `Pour ${esc(next.name)}, un grade à places : encore ${missing} pour le minimum, puis être ${among} sur 90 jours.`
-          : `Minimum atteint pour ${esc(next.name)}, un grade à places : reste à être ${among} sur 90 jours.`;
+          ? `Pour ${esc(next.name)}, un grade à places : encore ${missing} pour le minimum, puis être ${among}${span}.`
+          : `Minimum atteint pour ${esc(next.name)}, un grade à places : reste à être ${among}${span}.`;
       progress = `<div class="next">
       <div class="next-row"><span>${esc(rank)}</span><b>${esc(next.name)} · ${next.seats ? "minimum " : ""}${int(next.xp)} points</b></div>
       ${bar(current?.xp ?? 0, next.xp)}
