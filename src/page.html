@@ -1608,7 +1608,7 @@ if (DATA.discord?.players.length) {
   const firstSeat = (camp) => R.find((r) => r.camp === camp && r.seats)?.name;
   if (R.length && firstSeat("terre") && firstSeat("marine")) {
     const needGames = R.some((r) => r.games > 0);
-    $("rangs-camps").textContent = `Deux camps, l'Armée de terre et la Marine, ont chacun leurs grades, de même valeur. À partir de ${firstSeat("terre")} et de ${firstSeat("marine")}, un grade est une place : il faut le minimum de points${needGames ? " et de parties" : ""}, puis être parmi les plus actifs de son camp sur les 90 derniers jours.`;
+    $("rangs-camps").textContent = `Deux camps, l'Armée de terre et la Marine, ont chacun leurs grades, de même valeur. À partir de ${firstSeat("terre")} et de ${firstSeat("marine")}, un grade est une place : il faut le minimum de points${needGames ? " et de parties" : ""}, puis être parmi ${D.rules ? "ceux de son camp qui ont rapporté le plus de points" : "les plus actifs de son camp"} sur les 90 derniers jours.`;
     $("rangs-camps").hidden = false;
   }
   $("rangs").hidden = false;
@@ -1740,7 +1740,8 @@ if (DATA.discord?.players.length) {
 /* Carte du rang Discord sur la fiche : l'insigne, les points et ce qu'il manque pour le rang suivant.
    Grades de décembre 2026 : le suivant est le niveau d'au-dessus dans le même camp, puis le Maréchal, commun, après le
    niveau 11. Un grade à places (seats) se gagne avec un minimum de points (et de parties avant décembre 2026), puis une
-   place parmi les plus actifs de son camp sur 90 jours : pas de « encore X points » pour lui, seulement le minimum. */
+   place parmi ceux de son camp qui ont rapporté le plus sur 90 jours (les plus actifs avant décembre 2026) : pas de
+   « encore X points » pour lui, seulement le minimum. */
 const CAMP_OF = { terre: "de l'Armée de terre", marine: "de la Marine" };
 function nextGrade(camp, level) {
   const R = DATA.discord?.grades?.ranks ?? [];
@@ -1762,9 +1763,13 @@ function rankCard({ rank, xp, games, camp = null, level = null, wins = null }) {
     const next = nextGrade(camp, level);
     const campName = camp && DATA.discord.grades.camps?.[camp];
     if (campName) label = `Rang du Discord · ${esc(campName)}`;
+    // Depuis décembre 2026, les places vont à ceux qui ont rapporté le plus de points des victoires sur 90 jours.
+    const best = Boolean(DATA.discord.rules);
     const amongOf = (g) => g.seats === 1
-      ? (g.camp ? `le plus actif ${CAMP_OF[g.camp] ?? "de son camp"}` : "le plus actif du clan")
-      : `parmi les ${int(g.seats)} plus actifs ${CAMP_OF[g.camp] ?? "de son camp"}`;
+      ? (g.camp ? `${best ? "celui " : "le plus actif "}${CAMP_OF[g.camp] ?? "de son camp"}${best ? " qui a rapporté le plus" : ""}` : best ? "celui du clan qui a rapporté le plus" : "le plus actif du clan")
+      : best
+        ? `parmi les ${int(g.seats)} ${CAMP_OF[g.camp] ?? "de son camp"} qui ont rapporté le plus`
+        : `parmi les ${int(g.seats)} plus actifs ${CAMP_OF[g.camp] ?? "de son camp"}`;
     const held = current?.seats ? `<p class="left">Grade à places : il se garde en restant ${amongOf(current)} sur 90 jours.</p>` : "";
     if (next) {
       const missing = missingOf(Math.max(0, next.xp - xp), Math.max(0, next.games - games));
