@@ -479,14 +479,14 @@ await writeFile(
 <meta name="theme-color" content="#070a14">
 <meta name="description" content="${DESCRIPTION}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="FR - OpenFront">
-<meta property="og:title" content="FR - OpenFront">
+<meta property="og:site_name" content="Clan France [FR]">
+<meta property="og:title" content="Clan France [FR]">
 <meta property="og:description" content="${DESCRIPTION}">
 <meta property="og:url" content="${SITE_URL}/">
 <meta property="og:image" content="${SITE_URL}/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Rejoins le clan : le clan officiel France [FR] sur OpenFront">
+<meta property="og:image:alt" content="Rejoins le clan : le clan France [FR] sur OpenFront">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 ${body.slice(0, headEnd)}
