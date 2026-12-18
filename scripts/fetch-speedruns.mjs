@@ -10,8 +10,8 @@
 // fiches : il garde l'identifiant OpenFront des joueurs, que seul le build traduit en pseudos publics.
 import { existsSync } from "node:fs";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { openfront, Refused } from "./openfront.mjs";
 
-const API = "https://api.openfront.io/public";
 const TAG = "FR";
 const OUT = "data/speedruns.json";
 // Flux public des records de TeamStats, ouvert aux autres sites (30 requêtes par minute au plus) : on le lit une fois par relevé.
@@ -35,8 +35,9 @@ async function get(path) {
   for (let attempt = 0; attempt < 6; attempt++) {
     let res;
     try {
-      res = await fetch(`${API}${path}`, { headers: { Accept: "application/json" } });
-    } catch {
+      res = await openfront(path);
+    } catch (error) {
+      if (error instanceof Refused) throw error;
       await sleep(3000);
       continue;
     }

@@ -1,8 +1,8 @@
 // Télécharge le profil public des membres à pseudo public et écrit data/profiles.json.
 // Un profil masqué (searchHidden) ou illisible est noté hidden : aucune de ses données détaillées n'est gardée.
 import { readFile, writeFile } from "node:fs/promises";
+import { openfront, Refused } from "./openfront.mjs";
 
-const API = "https://api.openfront.io/public";
 const OUT = "data/profiles.json";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -11,7 +11,7 @@ const named = members.filter((m) => m.username);
 
 async function load(id) {
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await fetch(`${API}/player/${encodeURIComponent(id)}`, { headers: { Accept: "application/json" } });
+    const res = await openfront(`/player/${encodeURIComponent(id)}`);
     if (res.ok) return res.json();
     if (res.status !== 429) return null;
     await sleep(30_000);
@@ -44,7 +44,8 @@ for (const m of named) {
   let player = null;
   try {
     player = await load(m.publicId);
-  } catch {
+  } catch (error) {
+    if (error instanceof Refused) throw error;
     player = null;
   }
   if (!player) failed += 1;

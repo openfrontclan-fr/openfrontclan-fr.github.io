@@ -1,8 +1,8 @@
 // Télécharge les stats publiques du tag [FR] et écrit data/snapshot.json.
 // À lancer côté serveur (CI, cron) : l'API n'autorise pas les appels depuis un autre site.
 import { writeFile, mkdir } from "node:fs/promises";
+import { openfront } from "./openfront.mjs";
 
-const API = "https://api.openfront.io/public";
 const TAG = "FR";
 const DAYS = 14;
 const SESSION_DAYS = 7;
@@ -13,7 +13,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function get(path) {
   await sleep(400);
-  const res = await fetch(`${API}${path}`, { headers: { Accept: "application/json" } });
+  const res = await openfront(path);
   if (!res.ok) throw new Error(`${path} -> HTTP ${res.status}`);
   return res.json();
 }

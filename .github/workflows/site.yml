@@ -37,6 +37,10 @@ jobs:
     # Les fiches (complète), le rattrapage des speedruns et celui des parties par équipes prennent chacun jusqu'à 20 ou
     # 25 minutes, l'ELO jusqu'à 10, les pseudos des joueurs classés jusqu'à 15.
     timeout-minutes: 115
+    # La clé de l'API d'OpenFront (scripts/openfront.mjs), demandée sur api.openfront.io/developers. Sans ce secret, les
+    # appels partent sans clé ; OpenFront les refuse à partir du 25 décembre 2026.
+    env:
+      OPENFRONT_API_KEY: ${{ secrets.OPENFRONT_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

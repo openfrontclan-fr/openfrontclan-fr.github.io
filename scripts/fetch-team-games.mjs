@@ -12,8 +12,8 @@
 // identifiants OpenFront de tous les joueurs : ils restent dans le cache d'Actions, pas dans le dépôt.
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
+import { openfront, Refused } from "./openfront.mjs";
 
-const API = "https://api.openfront.io/public";
 const DIR = "data/parties";
 // Début du relevé : le 1er septembre 2026 (le relevé a commencé au 1er novembre, puis a été remonté de deux mois).
 const FROM = process.env.COTE_FROM ?? "2026-09-01";
@@ -30,8 +30,9 @@ async function get(path) {
   for (let attempt = 0; attempt < 6; attempt++) {
     let res;
     try {
-      res = await fetch(`${API}${path}`, { headers: { Accept: "application/json" } });
-    } catch {
+      res = await openfront(path);
+    } catch (error) {
+      if (error instanceof Refused) throw error;
       await sleep(3000);
       continue;
     }

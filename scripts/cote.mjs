@@ -20,6 +20,7 @@
 import { readFile, writeFile, readdir, mkdir } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { pathToFileURL } from "node:url";
+import { openfront, Refused } from "./openfront.mjs";
 
 const DIR = "data/parties";
 // Le relevé le plus ancien possible ; le même que dans scripts/fetch-team-games.mjs.
@@ -207,8 +208,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   let looked = 0;
   let refused = 0;
   let resumeAt = 0;
+  // OpenFront refuse la clé ou le nom : plus aucun pseudo ne se lirait, la lecture reprendra à la mise à jour suivante.
+  let denied = null;
   const reader = async () => {
-    while (refused < NAME_MAX_429 && queue.length && Date.now() < until) {
+    while (!denied && refused < NAME_MAX_429 && queue.length && Date.now() < until) {
       if (Date.now() < resumeAt) {
         await sleep(resumeAt - Date.now());
         continue;
@@ -216,7 +219,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const next = queue.shift();
       const [id] = next;
       try {
-        const res = await fetch(`https://api.openfront.io/public/player/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(15_000) });
+        const res = await openfront(`/player/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(15_000) });
         const at = new Date().toISOString();
         if (res.status === 429) {
           refused += 1;
@@ -230,13 +233,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
           names[id] = { name: null, hidden: false, at };
           looked += 1;
         }
-      } catch {
+      } catch (error) {
         // Ce pseudo sera relu à la mise à jour suivante.
+        if (error instanceof Refused) denied ??= error.message;
       }
       await sleep(NAME_PAUSE_MS);
     }
   };
   await Promise.all(Array.from({ length: NAME_WORKERS }, reader));
+  if (denied) console.log(`pseudos : ${denied}`);
   if (refused) console.log(`pseudos : OpenFront a demandé ${refused} fois de ralentir (429)${refused >= NAME_MAX_429 ? ", la lecture reprendra à la mise à jour suivante" : ""}`);
   await mkdir(NAMES_DIR, { recursive: true });
   await writeFile(NAMES, JSON.stringify(Object.fromEntries(Object.entries(names).filter(([, n]) => Date.now() - Date.parse(n.at) < 45 * DAY_MS))));
