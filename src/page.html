@@ -950,11 +950,12 @@ footer p { margin: 0 0 4px; max-width: 70em; }
       <section id="rangs" data-toc="Rangs du Discord" hidden>
       <p class="kicker ico-medaille">Classement du Discord</p>
       <h2>Les rangs du clan</h2>
-      <p class="text">Le total des points comptés par le bot du Discord&nbsp;: toutes les parties publiques [FR], messages et vocal. Les points ne se perdent pas. Seuls les membres qui ont lié leur compte OpenFront avec <strong>/lier</strong> apparaissent ici.</p>
+      <p class="text" id="rangs-intro">Le total des points comptés par le bot du Discord&nbsp;: toutes les parties publiques [FR], messages et vocal. Les points ne se perdent pas. Seuls les membres qui ont lié leur compte OpenFront avec <strong>/lier</strong> apparaissent ici.</p>
       <table class="ranks">
-        <thead><tr><th>Place</th><th class="left">Pseudo</th><th class="left">Rang</th><th>Points</th><th class="opt">Parties [FR]</th></tr></thead>
+        <thead><tr><th>Place</th><th class="left">Pseudo</th><th class="left">Rang</th><th>Points</th><th class="opt" id="rangs-last">Parties [FR]</th></tr></thead>
         <tbody id="rangs-list"></tbody>
       </table>
+      <p class="note" id="rangs-rules" hidden></p>
       <p class="note" id="rangs-camps" hidden></p>
       <p class="note" id="rangs-note"></p>
     </section>
@@ -1558,7 +1559,11 @@ function insignia(rank, camp = null, level = null) {
 }
 
 /* Rangs du Discord : le classement du bot, comptes liés seulement */
-const DISCORD_RANKS = new Map((DATA.discord?.players ?? []).filter((p) => p[2]).map(([, , slug, rank, xp, games, camp, level]) => [slug, { rank, xp, games, camp, level }]));
+const DISCORD_RANKS = new Map((DATA.discord?.players ?? []).filter((p) => p[2]).map(([, , slug, rank, xp, games, camp, level, wins = null]) => [slug, { rank, xp, games, camp, level, wins }]));
+// « 1er septembre 2026 », pour dire depuis quand le bot compte les points des victoires.
+const rulesSince = () => DATA.discord?.rules
+  ? new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }).format(new Date(DATA.discord.rules.since)).replace(/^1 /, "1er ")
+  : "";
 // Le joueur à l'honneur de l'accueil porte son rang du Discord quand son compte est lié.
 {
   const leaderRank = DISCORD_RANKS.get(rankingOf("total")[0]?.slug);
@@ -1569,13 +1574,32 @@ const DISCORD_RANKS = new Map((DATA.discord?.players ?? []).filter((p) => p[2]).
 }
 if (DATA.discord?.players.length) {
   const D = DATA.discord;
-  $("rangs-list").innerHTML = D.players.map(([place, name, slug, rank, xp, games, camp, level]) => `<tr>
+  const rules = D.rules;
+  // Depuis décembre 2026, les points sont ceux des victoires : la dernière colonne compte les victoires [FR].
+  $("rangs-list").innerHTML = D.players.map(([place, name, slug, rank, xp, games, camp, level, wins = null]) => `<tr>
     <td class="dim">${place ?? "–"}</td>
     <td class="left">${!name ? `<span class="anon">Membre anonyme</span>` : slug ? `<a href="#joueur-${slug}">${esc(shortName(name))}</a>` : esc(shortName(name))}</td>
     <td class="left"><span class="grade-cell">${insignia(rank, camp, level)}<span class="grade">${esc(rank)}</span></span></td>
     <td>${int(xp)}</td>
-    <td class="dim opt">${int(games)}</td>
+    <td class="dim opt">${int(rules ? wins ?? 0 : games)}</td>
   </tr>`).join("");
+  if (rules) {
+    $("rangs-last").textContent = "Victoires [FR]";
+    $("rangs-intro").innerHTML = `Les points comptés par le bot du Discord depuis le ${rulesSince()}&nbsp;: chaque victoire en équipe, en partie publique avec le tag [FR], rapporte à chaque gagnant ce qu'elle rapporte au classement des clans d'OpenFront. Jouer, perdre, le FFA, le classé et les parties contre les nations ne rapportent rien, et les points ne se perdent pas. Seuls les membres qui ont lié leur compte OpenFront avec <strong>/lier</strong> apparaissent ici.`;
+    const ex = rules.examples.map(([teams, players, mode, points], i) =>
+      `${int(points)}${i ? "" : ` point${points > 1 ? "s" : ""}`} ${mode ? `en ${esc(mode)} à ${int(players)} joueurs` : `dans une partie à ${int(teams)} équipes et ${int(players)} joueurs`}`);
+    const list = ex.length > 1 ? `${ex.slice(0, -1).join(", ")} et ${ex.at(-1)}` : ex[0];
+    const P = rules.pillar;
+    const pillarNeed = !P ? "" : P.voiceHours || P.messages
+      ? [P.voiceHours && `${int(P.voiceHours)}&nbsp;h de vocal`, P.messages && `${int(P.messages)} messages`].filter(Boolean).join(" ou ")
+      : P.points ? `${int(P.points)} points d'activité` : "";
+    $("rangs-rules").innerHTML = [
+      `Ce que rapporte une victoire à chaque gagnant [FR], d'après la formule du classement des clans d'OpenFront&nbsp;: <b>max(1, √(équipes − 1)) ÷ (joueurs ÷ équipes) × ${int(rules.factor)}</b>.${list ? ` Par exemple ${list}.` : ""} Plus il y a d'équipes et plus elles sont petites, plus la victoire rapporte.`,
+      P && `Les messages et le vocal ne comptent plus pour le grade&nbsp;: ils donnent le rôle <strong>${esc(P.name)}</strong>${pillarNeed ? `, avec ${pillarNeed}${P.days ? ` sur les ${int(P.days)} derniers jours` : " au total"}` : ""}.`,
+      rules.medal && `Chaque semaine, la <strong>${esc(rules.medal)}</strong> va à celui qui a rapporté le plus de points au clan.`,
+    ].filter(Boolean).join(" ");
+    $("rangs-rules").hidden = false;
+  }
   const others = Math.max(0, D.ranked - D.players.length);
   const when = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }).format(new Date(D.at));
   $("rangs-note").textContent = `${others ? `${int(others)} autre${others > 1 ? "s" : ""} membre${others > 1 ? "s" : ""} classé${others > 1 ? "s" : ""} sur le Discord n'${others > 1 ? "ont" : "a"} pas encore lié de compte : tape /lier sur le Discord pour apparaître ici. ` : ""}Classement envoyé par le bot le ${when}.`;
@@ -1583,7 +1607,8 @@ if (DATA.discord?.players.length) {
   const R = D.grades?.ranks ?? [];
   const firstSeat = (camp) => R.find((r) => r.camp === camp && r.seats)?.name;
   if (R.length && firstSeat("terre") && firstSeat("marine")) {
-    $("rangs-camps").textContent = `Deux camps, l'Armée de terre et la Marine, ont chacun leurs grades, de même valeur. À partir de ${firstSeat("terre")} et de ${firstSeat("marine")}, un grade est une place : il faut le minimum de points et de parties, puis être parmi les plus actifs de son camp sur les 90 derniers jours.`;
+    const needGames = R.some((r) => r.games > 0);
+    $("rangs-camps").textContent = `Deux camps, l'Armée de terre et la Marine, ont chacun leurs grades, de même valeur. À partir de ${firstSeat("terre")} et de ${firstSeat("marine")}, un grade est une place : il faut le minimum de points${needGames ? " et de parties" : ""}, puis être parmi les plus actifs de son camp sur les 90 derniers jours.`;
     $("rangs-camps").hidden = false;
   }
   $("rangs").hidden = false;
@@ -1714,8 +1739,8 @@ if (DATA.discord?.players.length) {
 
 /* Carte du rang Discord sur la fiche : l'insigne, les points et ce qu'il manque pour le rang suivant.
    Grades de décembre 2026 : le suivant est le niveau d'au-dessus dans le même camp, puis le Maréchal, commun, après le
-   niveau 11. Un grade à places (seats) se gagne avec un minimum de points et de parties, puis une place parmi les plus
-   actifs de son camp sur 90 jours : pas de « encore X points » pour lui, seulement le minimum. */
+   niveau 11. Un grade à places (seats) se gagne avec un minimum de points (et de parties avant décembre 2026), puis une
+   place parmi les plus actifs de son camp sur 90 jours : pas de « encore X points » pour lui, seulement le minimum. */
 const CAMP_OF = { terre: "de l'Armée de terre", marine: "de la Marine" };
 function nextGrade(camp, level) {
   const R = DATA.discord?.grades?.ranks ?? [];
@@ -1723,7 +1748,7 @@ function nextGrade(camp, level) {
   if (!level || level >= top) return null;
   return level + 1 === top ? R.find((r) => r.level === top) : R.find((r) => r.level === level + 1 && r.camp === (camp ?? "terre"));
 }
-function rankCard({ rank, xp, games, camp = null, level = null }) {
+function rankCard({ rank, xp, games, camp = null, level = null, wins = null }) {
   const grades = DATA.discord?.grades?.ranks;
   const missingOf = (needXp, needGames) => [
     needXp ? `<strong>${int(needXp)} point${needXp > 1 ? "s" : ""}</strong>` : "",
@@ -1777,7 +1802,9 @@ function rankCard({ rank, xp, games, camp = null, level = null }) {
     <div class="who">${insignia(rank, camp, level)}<div>
       <p class="label">${label}</p>
       <span class="grade">${esc(rank)}</span>
-      <p class="pts"><b>${int(xp)}</b> points au total · ${int(games)} parties [FR]</p>
+      <p class="pts">${DATA.discord?.rules && wins !== null
+        ? `<b>${int(xp)}</b> points depuis le ${rulesSince()} · ${int(wins)} victoire${wins > 1 ? "s" : ""} [FR]`
+        : `<b>${int(xp)}</b> points au total · ${int(games)} parties [FR]`}</p>
     </div></div>
     ${progress}
   </div>`;

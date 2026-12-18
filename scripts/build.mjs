@@ -166,7 +166,29 @@ function discordExtras() {
         url: typeof g.url === "string" && /^https:\/\/discord\.com\/channels\/\d+\/\d+(\/\d+)?$/.test(g.url) ? g.url : null,
       }
     : null;
-  return { ladder, grades, week, promotions, gazette };
+  // Les règles des points depuis décembre 2026 : chaque victoire [FR] en équipe vaut ce qu'elle rapporte au classement des
+  // clans d'OpenFront, × factor, depuis since. Exemples : [équipes, joueurs, mode ou null, points]. null avant la refonte.
+  const r = sent.rules;
+  const pillar = r?.pillar && text(r.pillar.name, 40)
+    ? {
+        name: text(r.pillar.name, 40),
+        days: count(r.pillar.days) || null,
+        points: count(r.pillar.points) || null,
+        voiceHours: count(r.pillar.voiceHours) || null,
+        messages: count(r.pillar.messages) || null,
+      }
+    : null;
+  const rules = r && isoDate(r.since)
+    ? {
+        since: isoDate(r.since),
+        factor: count(r.factor) || 100,
+        examples: (Array.isArray(r.examples) ? r.examples : []).slice(0, 6).flatMap((e) =>
+          count(e?.teams) > 1 && count(e.players) > 0 ? [[count(e.teams), count(e.players), text(e.mode, 20) || null, count(e.points)]] : []),
+        pillar,
+        medal: text(r.medal, 40) || null,
+      }
+    : null;
+  return { ladder, grades, week, promotions, gazette, rules };
 }
 
 const discord = Array.isArray(sent?.players) && !Number.isNaN(Date.parse(sent.generatedAt))
@@ -177,7 +199,9 @@ const discord = Array.isArray(sent?.players) && !Number.isNaN(Date.parse(sent.ge
         const rank = text(p.rank, 40);
         if (typeof p.publicId !== "string" || !rank) return [];
         const { name, linked } = publicName(p);
-        return [[count(p.position) || null, name, linked, rank, count(p.xp), count(p.games), campOf(p.camp), levelOf(p.level)]];
+        // [place, pseudo, lien de la fiche, rang, points, parties, camp, niveau, victoires ou null avant décembre 2026]
+        return [[count(p.position) || null, name, linked, rank, count(p.xp), count(p.games), campOf(p.camp), levelOf(p.level),
+          Number.isFinite(p.wins) ? count(p.wins) : null]];
       }),
       ...discordExtras(),
     }
