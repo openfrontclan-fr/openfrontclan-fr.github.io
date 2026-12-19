@@ -754,17 +754,17 @@
  {
   "date": "2026-12-19",
   "rank": 5,
-  "score": 1498.29,
-  "games": 46195,
-  "wins": 11387,
-  "members": 5444,
+  "score": 1496.74,
+  "games": 46172,
+  "wins": 11382,
+  "members": 5445,
   "above": {
    "tag": "EU",
-   "score": 1506.32
+   "score": 1507.22
   },
   "below": {
    "tag": "AST",
-   "score": 1405.86
+   "score": 1403.54
   }
  }
 ]
