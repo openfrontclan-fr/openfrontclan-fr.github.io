@@ -766,5 +766,21 @@
    "tag": "EU",
    "score": 1501.07
   }
+ },
+ {
+  "date": "2026-12-20",
+  "rank": 4,
+  "score": 1507.15,
+  "games": 46093,
+  "wins": 11372,
+  "members": 5451,
+  "above": {
+   "tag": "GAL",
+   "score": 1958.13
+  },
+  "below": {
+   "tag": "EU",
+   "score": 1492.81
+  }
  }
 ]
