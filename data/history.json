@@ -770,17 +770,17 @@
  {
   "date": "2026-12-20",
   "rank": 4,
-  "score": 1503.19,
-  "games": 46085,
+  "score": 1502.52,
+  "games": 46081,
   "wins": 11365,
-  "members": 5453,
+  "members": 5454,
   "above": {
    "tag": "GAL",
-   "score": 1966.31
+   "score": 1966.19
   },
   "below": {
    "tag": "EU",
-   "score": 1486.76
+   "score": 1485.4
   }
  }
 ]
