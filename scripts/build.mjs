@@ -406,13 +406,29 @@ const eloForBot = cote
   : null;
 
 // Place du clan jour par jour : l'historique du dépôt, plus le point du jour, que le workflow n'y ajoute qu'après la construction.
+// Chaque jour : [date, place, points, [clan juste devant, ses points], [clan juste derrière, ses points], { tag: points }
+// des clans qui ont été l'un ou l'autre au moins un jour, 1 si ces derniers points sont recalculés], points arrondis,
+// null pour ce qui manque.
 const history = JSON.parse(await readFile("data/history.json", "utf8").catch(() => "[]"));
-const todayPoint = { date: snap.fetchedAt.slice(0, 10), rank: snap.leaderboard.clans.findIndex((c) => c.clanTag === snap.tag) + 1 };
-const places = [...history.filter((p) => p.date !== todayPoint.date), todayPoint]
+const board = snap.leaderboard.clans;
+const ours = board.findIndex((c) => c.clanTag === snap.tag);
+const around = (c) => (c ? { tag: c.clanTag, score: c.weightedWins } : null);
+const todayPoint = {
+  date: snap.fetchedAt.slice(0, 10),
+  rank: ours + 1,
+  score: board[ours]?.weightedWins,
+  above: ours > 0 ? around(board[ours - 1]) : null,
+  below: ours >= 0 ? around(board[ours + 1]) : null,
+  clans: Object.fromEntries(board.slice(0, Math.max(20, ours + 2)).filter((c) => c.clanTag !== snap.tag).map((c) => [c.clanTag, c.weightedWins])),
+};
+const neighbour = (n) => (n && typeof n.tag === "string" && Number.isFinite(n.score) ? [n.tag, Math.round(n.score)] : null);
+const kept = [...history.filter((p) => p.date !== todayPoint.date), todayPoint]
   .filter((p) => /^\d{4}-\d{2}-\d{2}$/.test(p.date) && Number.isInteger(p.rank) && p.rank > 0)
   .sort((a, b) => a.date.localeCompare(b.date))
-  .slice(-180)
-  .map((p) => [p.date, p.rank]);
+  .slice(-180);
+const rivals = [...new Set(kept.flatMap((p) => [p.above?.tag, p.below?.tag]).filter((t) => typeof t === "string"))];
+const rivalScores = (p) => Object.fromEntries(rivals.filter((t) => Number.isFinite(p.clans?.[t])).map((t) => [t, Math.round(p.clans[t])]));
+const places = kept.map((p) => [p.date, p.rank, Number.isFinite(p.score) ? Math.round(p.score) : null, neighbour(p.above), neighbour(p.below), rivalScores(p), p.recalculated ? 1 : 0]);
 
 const data = {
   tag: snap.tag,

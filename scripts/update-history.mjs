@@ -18,6 +18,11 @@ const point = {
   members: members.length,
   above: neighbour(clans[i - 1]),
   below: neighbour(clans[i + 1]),
+  // Les points des 20 premiers clans (et au moins jusqu'au clan juste derrière), pour tracer en entier ceux qui croisent
+  // le clan. Les jours marqués recalculated (jusqu'au 20 décembre 2026) ont des valeurs recalculées une fois pour toutes :
+  // les victoires pondérées de chaque clan jour par jour (API /public/clan/:tag), avec la demi-vie de 30 jours et la
+  // fenêtre de 90 jours du classement, calées sur les points de above et below notés ces jours-là.
+  clans: Object.fromEntries(clans.slice(0, Math.max(20, i + 2)).filter((c) => c.clanTag !== snap.tag).map((c) => [c.clanTag, c.weightedWins])),
 };
 
 const kept = history.filter((p) => p.date !== point.date);

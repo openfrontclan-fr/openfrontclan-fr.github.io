@@ -480,6 +480,21 @@ td a:hover { color: var(--blue); }
 @keyframes pulse { from { transform: scale(.5); opacity: .55; } to { transform: scale(2.6); opacity: 0; } }
 .plot .draw .curve, .plot .draw .glow { stroke-dasharray: 1; animation: draw 1.15s cubic-bezier(.3, .7, .2, 1) both; }
 .plot .draw .fill { animation: fade 1.15s ease both; }
+/* La course au classement : le clan en bleu plein, ses voisins en gris, les changements de place sur son trait. */
+.plot .curve.solid { stroke: var(--blue); }
+.plot .rival { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-opacity: .55; stroke-linecap: round; stroke-linejoin: round; }
+.plot .rival-dot { fill: var(--muted); fill-opacity: .55; }
+.plot .tagname, .plot .marklabel { paint-order: stroke; stroke: var(--night); stroke-width: 4px; stroke-linejoin: round; }
+.plot .tagname { fill: var(--muted); font: 600 11px var(--body); letter-spacing: .04em; }
+.plot .tagname.us { fill: var(--blue); }
+.plot .nb { fill: var(--night); stroke: var(--cream); stroke-width: 2; pointer-events: none; }
+.plot .mark { fill: var(--night); stroke: var(--muted); stroke-width: 2; }
+.plot .mark.gain { stroke: var(--blue); }
+.plot .mark.loss { stroke: var(--red); }
+.plot .marklabel { fill: var(--muted); font: 400 15px var(--display); letter-spacing: .02em; }
+.plot .marklabel.gain { fill: var(--cream); }
+.plot .marklabel.loss { fill: var(--red); }
+.plot .draw .rival, .plot .draw .rival-dot, .plot .draw .tagname, .plot .draw .mark, .plot .draw .marklabel { animation: fade 1.15s ease both; }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 details { margin-top: 18px; }
@@ -910,6 +925,7 @@ footer p { margin: 0 0 4px; max-width: 70em; }
         <div class="tabs" id="series-tabs" role="group" aria-label="Choisir la courbe"></div>
       </div>
       <div class="plot" id="plot"></div>
+      <p class="note" id="plot-note" hidden></p>
       <details>
         <summary>Voir les chiffres en tableau</summary>
         <div class="table-scroll"><table>
@@ -2266,14 +2282,27 @@ function renderPlayer(slug) {
     const gained = first[1] - now[1];
     const n = Math.abs(gained);
     const moved = gained ? `${n} place${n > 1 ? "s" : ""} ${gained > 0 ? "gagnée" : "perdue"}${n > 1 ? "s" : ""}` : "Même place";
+    // La course : les points du clan chaque jour, ceux des deux clans qui l'encadrent (a, b), et ceux des clans qui l'ont
+    // encadré un autre jour (o), recalculés (est) avant que le site les note. Seulement si chaque jour a ses points ;
+    // sinon, les marches de la place.
+    const race = places.every((p) => Number.isFinite(p[2])) ? places.map(([d, r, s, a, b, o, est]) => ({ d, r, s, a: a ?? null, b: b ?? null, o: o ?? {}, est: !!est })) : null;
+    const lastEstimate = race ? race.filter((p) => p.est).pop() : null;
+    const gaps = (p) => [
+      p.a ? `<strong>[${esc(p.a[0])}]</strong> à ${int(Math.max(0, p.a[1] - p.s))} points devant` : "",
+      p.b ? `<strong>[${esc(p.b[0])}]</strong> à ${int(Math.max(0, p.s - p.b[1]))} derrière` : "",
+    ].filter(Boolean).join(", ");
+    const lastGaps = race ? gaps(race[race.length - 1]) : "";
     return {
       label: "Place",
       points: places.map(([d, v]) => ({ d, v })),
       value: now[1],
-      caption: `<strong>au classement des clans</strong>${held > 0 ? ` depuis le ${dayFmt.format(utcDate(places[held][0]))}` : ""}. ${moved} depuis le ${dayFmt.format(utcDate(first[0]))}, premier relevé du site.`,
+      caption: `<strong>au classement des clans</strong>${held > 0 ? ` depuis le ${dayFmt.format(utcDate(places[held][0]))}` : ""}. ${moved} depuis le ${dayFmt.format(utcDate(first[0]))}, premier relevé du site.${lastGaps ? ` ${lastGaps.charAt(0).toUpperCase()}${lastGaps.slice(1)}.` : ""}`,
+      detail: race ? (i) => `<strong>place</strong> le ${longDay.format(utcDate(race[i].d))}, avec ${int(race[i].s)} points${gaps(race[i]) ? ` : ${gaps(race[i])}` : ""}.` : null,
+      note: race ? `En bleu, les points de [${DATA.tag}]. En gris, ceux des clans qui ont été juste devant ou juste derrière lui : quand deux traits se croisent, une place change de main.${lastEstimate ? ` Jusqu'au ${dayFmt.format(utcDate(lastEstimate.d))}, les jours où ils n'étaient pas ses voisins, leurs points sont recalculés d'après les parties publiées par OpenFront, à 1\u00a0% près environ.` : ""}` : "",
       unit: "place",
-      aria: "Place du clan au classement, jour par jour",
+      aria: race ? "Points du clan et des clans qui l'ont encadré au classement, jour par jour" : "Place du clan au classement, jour par jour",
       rank: true,
+      race,
       format: ordinal,
     };
   };
@@ -2330,21 +2359,36 @@ function renderPlayer(slug) {
   }
   const plot = $("plot");
   const longDay = fmt({ day: "numeric", month: "long", year: "numeric" });
-  function setReadout(id, point) {
+  function setReadout(id, i) {
     const s = SERIES[id];
+    const point = i == null ? null : s.points[i];
     $("readout-value").textContent = (s.format ?? int)(point ? point.v : s.value);
-    $("readout-label").innerHTML = point ? `<strong>${s.unit}</strong> le ${longDay.format(utcDate(point.d))}` : s.caption;
+    $("readout-label").innerHTML = point ? (s.detail ? s.detail(i) : `<strong>${s.unit}</strong> le ${longDay.format(utcDate(point.d))}`) : s.caption;
   }
   function draw(animate) {
     const s = SERIES[active];
     const W = Math.max(280, plot.clientWidth);
     const H = W < 640 ? 240 : 340;
-    const M = { t: 10, r: 44, b: 28, l: 0 };
+    // La course garde la marge de droite pour les tags au bout des traits, et écrit ses points dans une marge à gauche.
+    const M = { t: 10, r: s.race ? 46 : 44, b: 28, l: s.race ? 40 : 0 };
     const x = (i) => M.l + (i / (s.points.length - 1)) * (W - M.l - M.r);
     const base = H - M.b;
     const label = s.format ?? int;
+    // Les points d'un clan voisin, le jour i : ceux du relevé quand il encadrait le clan, sinon ceux de o.
+    const rivalAt = (p, tag) => (p.a?.[0] === tag ? p.a[1] : p.b?.[0] === tag ? p.b[1] : p.o[tag]);
     let y, ticks;
-    if (s.rank) {
+    if (s.race) {
+      // La course : en points, du plus bas au plus haut relevé du clan et de ses voisins.
+      const all = s.race.flatMap((p) => [p.s, p.a?.[1], p.b?.[1], ...Object.values(p.o)]).filter(Number.isFinite);
+      const raw = Math.max(5, Math.max(...all) - Math.min(...all)) / 5;
+      const pow = 10 ** Math.floor(Math.log10(raw));
+      const step = [1, 2, 2.5, 5, 10].map((m) => m * pow).find((v) => v >= raw);
+      // Au plus près des valeurs, sans arrondir l'échelle au pas : les lignes de repère sont les multiples du pas compris dedans.
+      const lo = Math.min(...all), hi = Math.max(lo + step, Math.max(...all));
+      y = (v) => M.t + 8 + (1 - (v - lo) / (hi - lo)) * (base - M.t - 16);
+      const first = Math.ceil(lo / step) * step;
+      ticks = Array.from({ length: Math.floor((hi - first) / step) + 1 }, (_, i) => first + i * step);
+    } else if (s.rank) {
       // Une place : la meilleure en haut, en marches d'un relevé à l'autre.
       const vals = s.points.map((p) => p.v);
       const lo = Math.min(...vals), hi = Math.max(...vals), span = Math.max(1, hi - lo);
@@ -2356,11 +2400,79 @@ function renderPlayer(slug) {
       y = (v) => M.t + (1 - v / max) * (base - M.t);
       ticks = Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step);
     }
-    const pts = s.points.map((p, i) => [x(i), y(p.v)]);
-    const curve = s.rank ? pts.reduce((d, [px, py], i) => (i ? `${d}H${px}V${py}` : `M${px} ${py}`), "") : smooth(pts);
-    const grid = ticks.map((v) => `<line class="grid" x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${W}" y="${y(v) + 4}" text-anchor="end">${label(v)}</text>`).join("");
+    const pts = s.race ? s.race.map((p, i) => [x(i), y(p.s)]) : s.points.map((p, i) => [x(i), y(p.v)]);
+    const curve = s.rank && !s.race ? pts.reduce((d, [px, py], i) => (i ? `${d}H${px}V${py}` : `M${px} ${py}`), "") : smooth(pts);
+    const grid = ticks.map((v) => `<line class="grid" x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}"/>${s.race
+      ? `<text class="axis" x="${M.l - 8}" y="${y(v) + 4}" text-anchor="end">${int(v)}</text>`
+      : `<text class="axis" x="${W}" y="${y(v) + 4}" text-anchor="end">${label(v)}</text>`}`).join("");
+    let rivals = "", marks = "";
+    if (s.race) {
+      // Un trait par clan voisin, d'un seul tenant tant que ses points sont connus : il croise celui du clan le jour où
+      // l'un dépasse l'autre.
+      const last = s.race.length - 1;
+      const tagsSeen = [...new Set(s.race.flatMap((p) => [p.a?.[0], p.b?.[0], ...Object.keys(p.o)]).filter(Boolean))];
+      const segs = [];
+      for (const tag of tagsSeen) {
+        let seg = null;
+        s.race.forEach((p, i) => {
+          const v = rivalAt(p, tag);
+          if (!Number.isFinite(v)) { seg = null; return; }
+          if (!seg) { seg = { tag, pts: [] }; segs.push(seg); }
+          seg.pts.push([i, v]);
+        });
+      }
+      // Une étiquette qui en chevaucherait une autre déjà posée n'est pas écrite (sur un téléphone surtout) : les places
+      // d'abord, les plus récentes en premier, puis les tags. Largeurs estimées d'après la taille des polices.
+      const placed = [];
+      const room = (tx, ty, w, h, anchor) => {
+        const x0 = anchor === "end" ? tx - w : anchor === "middle" ? tx - w / 2 : tx;
+        const box = [x0 - 2, x0 + w + 2, ty - h - 2, ty + 3];
+        if (placed.some((b) => box[0] < b[1] && box[1] > b[0] && box[2] < b[3] && box[3] > b[2])) return false;
+        placed.push(box);
+        return true;
+      };
+      // La place de départ, puis chaque jour où elle change : gagnée au-dessus du trait, perdue en dessous, en rouge.
+      const changes = s.race.map((p, i) => ({ p, i, prev: s.race[i - 1] })).filter(({ p, prev }) => !prev || p.r !== prev.r);
+      marks = changes.reverse().map(({ p, i, prev }) => {
+        const up = !prev || p.r < prev.r;
+        const cls = !prev ? "" : up ? " gain" : " loss";
+        const [mx, my] = pts[i];
+        const text = ordinal(p.r);
+        const anchor = prev ? "middle" : "start";
+        const ty = my + (up ? -12 : 24);
+        const shown = room(mx, ty, 9 * text.length, 14, anchor);
+        return `<circle class="mark${cls}" cx="${mx}" cy="${my}" r="4"/>${shown ? `<text class="marklabel${cls}" x="${mx}" y="${ty}" text-anchor="${anchor}">${text}</text>` : ""}`;
+      }).join("");
+      // Les traits qui vont jusqu'au dernier relevé ont leur tag dans la marge de droite, avec celui du clan, écartés
+      // d'au moins 13 pixels les uns des autres ; les autres au bout de leur trait, du côté où le clan se trouve alors.
+      const tags = new Map(segs.map((seg) => {
+        const [li, lv] = seg.pts[seg.pts.length - 1];
+        const [lx, ly] = [x(li), y(lv)];
+        if (li === last) return [seg, { li, edge: true, want: ly }];
+        const anchor = lx < 40 ? "start" : "end";
+        const tx = lx + (anchor === "start" ? 2 : -2), ty = ly + (lv >= s.race[li].s ? -8 : 16);
+        return [seg, { li, tx, ty, anchor }];
+      }));
+      const edge = [{ us: true, want: pts[last][1] }, ...segs.map((seg) => tags.get(seg)).filter((t) => t.edge)].sort((a, b) => a.want - b.want);
+      edge.forEach((t, k) => { t.at = Math.max(t.want, k ? edge[k - 1].at + 13 : M.t + 4); });
+      const over = edge.length ? edge[edge.length - 1].at - (base - 2) : 0;
+      if (over > 0) for (let k = edge.length - 1; k >= 0; k--) edge[k].at = Math.min(edge[k].at, k === edge.length - 1 ? base - 2 : edge[k + 1].at - 13);
+      for (const t of edge) { t.tx = W - M.r + 10; t.ty = t.at + 4; t.anchor = "start"; t.shown = true; }
+      for (const seg of [...segs].sort((a, b) => tags.get(b).li - tags.get(a).li)) {
+        const t = tags.get(seg);
+        if (!t.edge) t.shown = room(t.tx, t.ty, 7.5 * seg.tag.length, 10, t.anchor);
+      }
+      const usTag = edge.find((t) => t.us);
+      rivals = segs.map((seg) => {
+        const xy = seg.pts.map(([i, v]) => [x(i), y(v)]);
+        const t = tags.get(seg);
+        const line = xy.length > 1 ? `<path class="rival" d="${smooth(xy)}"/>` : `<circle class="rival-dot" cx="${xy[0][0]}" cy="${xy[0][1]}" r="2.5"/>`;
+        return `${line}${t.shown ? `<text class="tagname" x="${t.tx}" y="${t.ty}" text-anchor="${t.anchor}">${esc(seg.tag)}</text>` : ""}`;
+      }).join("") + `<text class="tagname us" x="${usTag.tx}" y="${usTag.ty}">${esc(DATA.tag)}</text>`;
+    }
     const short = s.monthly ? fmt({ month: "short" }) : fmt({ day: "2-digit", month: "2-digit" });
-    const every = W < 640 ? 4 : 2;
+    // Une date tous les « every » relevés, pour qu'elles ne se chevauchent pas : environ 50 pixels chacune.
+    const every = Math.max(1, Math.ceil((s.points.length - 1) / Math.max(1, Math.floor((W - M.l - M.r) / (W < 640 ? 46 : 52)))));
     const labels = s.points.map((p, i) => {
       const show = s.monthly ? p.d.endsWith("-01") : i % every === 0;
       return show ? `<text class="axis" x="${x(i)}" y="${H - 6}" text-anchor="middle">${short.format(utcDate(p.d))}</text>` : "";
@@ -2374,31 +2486,42 @@ function renderPlayer(slug) {
       </defs>
       ${grid}
       ${labels}
-      <path class="fill" d="${curve}L${end[0]} ${base}L${pts[0][0]} ${base}Z" fill="url(#curve-area)"/>
+      ${s.race ? rivals : `<path class="fill" d="${curve}L${end[0]} ${base}L${pts[0][0]} ${base}Z" fill="url(#curve-area)"/>`}
       <path class="glow" d="${curve}" pathLength="1"/>
-      <path class="curve" d="${curve}" pathLength="1"/>
+      <path class="curve${s.race ? " solid" : ""}" d="${curve}" pathLength="1"/>
+      ${marks}
       <circle class="pulse" cx="${end[0]}" cy="${end[1]}" r="6"/>
       <circle class="dot" id="end-dot" cx="${end[0]}" cy="${end[1]}" r="6"/>
+      ${s.race ? `<circle class="nb" id="nb-a" r="3.5" visibility="hidden"/><circle class="nb" id="nb-b" r="3.5" visibility="hidden"/>` : ""}
       <line class="cross" id="cross" x1="0" x2="0" y1="${M.t}" y2="${base}" visibility="hidden"/>
     </svg>`;
     const svg = plot.firstElementChild;
     const cross = svg.querySelector("#cross");
     const dot = svg.querySelector("#end-dot");
+    // Dans la course, les deux voisins du jour survolé sont marqués sur leur trait.
+    const near = s.race ? [["a", svg.querySelector("#nb-a")], ["b", svg.querySelector("#nb-b")]] : [];
     const leave = () => {
       cross.setAttribute("visibility", "hidden");
       dot.setAttribute("cx", end[0]);
       dot.setAttribute("cy", end[1]);
+      for (const [, c] of near) c.setAttribute("visibility", "hidden");
       setReadout(active);
     };
     svg.addEventListener("pointermove", (e) => {
       const box = svg.getBoundingClientRect();
-      const i = Math.max(0, Math.min(pts.length - 1, Math.round(((e.clientX - box.left) / (box.width - M.r)) * (pts.length - 1))));
+      const scale = box.width / W;
+      const i = Math.max(0, Math.min(pts.length - 1, Math.round(((e.clientX - box.left - M.l * scale) / (box.width - (M.l + M.r) * scale)) * (pts.length - 1))));
       cross.setAttribute("x1", pts[i][0]);
       cross.setAttribute("x2", pts[i][0]);
       cross.setAttribute("visibility", "visible");
       dot.setAttribute("cx", pts[i][0]);
       dot.setAttribute("cy", pts[i][1]);
-      setReadout(active, s.points[i]);
+      for (const [k, c] of near) {
+        const n = s.race[i][k];
+        c.setAttribute("visibility", n ? "visible" : "hidden");
+        if (n) { c.setAttribute("cx", pts[i][0]); c.setAttribute("cy", y(n[1])); }
+      }
+      setReadout(active, i);
     });
     svg.addEventListener("pointerleave", leave);
   }
@@ -2408,6 +2531,8 @@ function renderPlayer(slug) {
     document.querySelectorAll("#series-tabs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.series === id)));
     setReadout(id);
     draw(animate);
+    $("plot-note").textContent = s.note ?? "";
+    $("plot-note").hidden = !s.note;
     $("series-head").textContent = s.label;
     $("series-table").innerHTML = [...s.points].reverse().map((p) => `<tr><td>${dayFmt.format(utcDate(p.d))}</td><td>${(s.format ?? int)(p.v)}</td></tr>`).join("");
   }

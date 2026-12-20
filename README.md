@@ -8,7 +8,7 @@ Le workflow `.github/workflows/site.yml` tourne deux fois par jour, à 12 heures
 
 1. `scripts/fetch-members.mjs`, `fetch-profiles.mjs` et `fetch-data.mjs` téléchargent les données publiques d'OpenFront.
 2. `scripts/build.mjs` les injecte dans `src/page.html` et produit le site.
-3. `scripts/update-history.mjs` ajoute le point du jour à `data/history.json`.
+3. `scripts/update-history.mjs` ajoute le point du jour à `data/history.json` : la place du clan, ses points, les deux clans qui l'encadrent et les points des 20 premiers clans. Jusqu'au 20 décembre 2026, ces derniers sont recalculés (`recalculated`), à partir des victoires pondérées publiées par OpenFront pour chaque clan, jour par jour.
 4. Le site est déployé sur GitHub Pages.
 
 Si le téléchargement échoue, le déploiement s'arrête et la dernière version reste en ligne.
